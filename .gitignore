@@ -28,6 +28,11 @@ TestResults/
 artifacts/*
 !artifacts/.gitkeep
 
+# Local agent execution traces (AgentTrace) and Playwright outputs
+.agenttrace/
+tests/E2E/test-results/
+tests/E2E/playwright-report/
+
 # OS
 .DS_Store
 Thumbs.db
