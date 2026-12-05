@@ -11,7 +11,7 @@ public interface IGraphProjector
     /// <summary>
     /// Produces a graph snapshot from the provided semantic objects.
     /// </summary>
-    GraphSnapshot Project(IEnumerable<object> semanticObjects, int version = 0);
+    public GraphSnapshot Project(IEnumerable<object> semanticObjects, int version = 0);
 }
 
 /// <summary>
@@ -23,28 +23,34 @@ public sealed class ReflectionGraphProjector : IGraphProjector
     /// <inheritdoc />
     public GraphSnapshot Project(IEnumerable<object> semanticObjects, int version = 0)
     {
-        var nodes = new List<GraphNode>();
-        var edges = new List<GraphEdge>();
-        var groups = new List<GraphGroup>();
+        List<GraphNode> nodes = new();
+        List<GraphEdge> edges = new();
+        List<GraphGroup> groups = new();
 
         var objectList = semanticObjects as IList<object> ?? semanticObjects.ToList();
 
         // Build a stable id lookup so group membership can reference node ids.
-        var objectIds = new Dictionary<object, NodeId>(ReferenceEqualityComparer.Instance);
+        Dictionary<object, NodeId> objectIds = new(ReferenceEqualityComparer.Instance);
 
         foreach (var obj in objectList)
         {
             var type = obj.GetType();
+
             var nodeAttr = type.GetCustomAttributes(typeof(SemanticNodeAttribute), inherit: true)
                                .OfType<SemanticNodeAttribute>()
                                .FirstOrDefault();
 
             if (nodeAttr is null)
+            {
                 continue;
+            }
 
-            var nodeId = new NodeId(RuntimeHelpers.GetHashCode(obj).ToString("x8"));
+            NodeId nodeId = new(RuntimeHelpers.GetHashCode(obj).ToString("x8"));
+
             objectIds[obj] = nodeId;
+
             var label = nodeAttr.Label ?? type.Name;
+
             nodes.Add(new GraphNode(nodeId, label, nodeAttr.Kind));
 
             foreach (var prop in type.GetProperties())
@@ -54,14 +60,20 @@ public sealed class ReflectionGraphProjector : IGraphProjector
                                    .FirstOrDefault();
 
                 if (edgeAttr is null)
+                {
                     continue;
+                }
 
                 var target = prop.GetValue(obj);
-                if (target is null)
-                    continue;
 
-                var targetId = new NodeId(RuntimeHelpers.GetHashCode(target).ToString("x8"));
-                var edgeId = new EdgeId($"{nodeId.Value}->{targetId.Value}");
+                if (target is null)
+                {
+                    continue;
+                }
+
+                NodeId targetId = new(RuntimeHelpers.GetHashCode(target).ToString("x8"));
+                EdgeId edgeId = new($"{nodeId.Value}->{targetId.Value}");
+
                 edges.Add(new GraphEdge(edgeId, nodeId, targetId, edgeAttr.Label));
             }
         }
@@ -69,19 +81,26 @@ public sealed class ReflectionGraphProjector : IGraphProjector
         foreach (var obj in objectList)
         {
             var type = obj.GetType();
+
             var groupAttr = type.GetCustomAttributes(typeof(SemanticGroupAttribute), inherit: true)
                                 .OfType<SemanticGroupAttribute>()
                                 .FirstOrDefault();
 
             if (groupAttr is null)
+            {
                 continue;
+            }
 
-            var childIds = new List<NodeId>();
+            List<NodeId> childIds = new();
+
             foreach (var prop in type.GetProperties())
             {
                 var value = prop.GetValue(obj);
+
                 if (value is null)
+                {
                     continue;
+                }
 
                 if (objectIds.TryGetValue(value, out var childId))
                 {
@@ -95,13 +114,16 @@ public sealed class ReflectionGraphProjector : IGraphProjector
                     foreach (var item in enumerable)
                     {
                         if (item is not null && objectIds.TryGetValue(item, out var itemId))
+                        {
                             childIds.Add(itemId);
+                        }
                     }
                 }
             }
 
-            var groupId = new GroupId(RuntimeHelpers.GetHashCode(obj).ToString("x8"));
+            GroupId groupId = new(RuntimeHelpers.GetHashCode(obj).ToString("x8"));
             var label = groupAttr.Label ?? type.Name;
+
             groups.Add(new GraphGroup(groupId, label, groupAttr.Kind, childIds));
         }
 

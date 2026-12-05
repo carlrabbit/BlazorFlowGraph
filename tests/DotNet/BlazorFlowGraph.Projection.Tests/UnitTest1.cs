@@ -1,4 +1,3 @@
-using BlazorFlowGraph.Projection;
 using BlazorFlowGraph.Semantics;
 
 namespace BlazorFlowGraph.Projection.Tests;
@@ -7,17 +6,29 @@ namespace BlazorFlowGraph.Projection.Tests;
 public class ServiceA
 {
     [SemanticEdge(Label = "calls")]
-    public ServiceB? Dependency { get; set; }
+    public ServiceB? Dependency
+    {
+        get; set;
+    }
 }
 
 [SemanticNode(Label = "Service B", Kind = "service")]
-public class ServiceB { }
+public class ServiceB
+{
+}
 
 [SemanticGroup(Label = "My Group", Kind = "cluster")]
 public class ServiceGroup
 {
-    public ServiceA? MemberA { get; set; }
-    public ServiceB? MemberB { get; set; }
+    public ServiceA? MemberA
+    {
+        get; set;
+    }
+
+    public ServiceB? MemberB
+    {
+        get; set;
+    }
 }
 
 public class ReflectionGraphProjectorTests
@@ -27,8 +38,9 @@ public class ReflectionGraphProjectorTests
     [Test]
     public async Task Project_SemanticObjects_ProducesNodes()
     {
-        var a = new ServiceA();
-        var b = new ServiceB();
+        ServiceA a = new();
+        ServiceB b = new();
+
         a.Dependency = b;
 
         var snapshot = _projector.Project([a, b], version: 1);
@@ -40,8 +52,9 @@ public class ReflectionGraphProjectorTests
     [Test]
     public async Task Project_SemanticEdge_ProducesEdge()
     {
-        var a = new ServiceA();
-        var b = new ServiceB();
+        ServiceA a = new();
+        ServiceB b = new();
+
         a.Dependency = b;
 
         var snapshot = _projector.Project([a, b]);
@@ -53,32 +66,40 @@ public class ReflectionGraphProjectorTests
     public async Task Project_NonAnnotatedObject_IsIgnored()
     {
         var snapshot = _projector.Project([new object()]);
+
         await Assert.That(snapshot.Nodes).IsEmpty();
     }
 
     [Test]
     public async Task Project_NodeLabel_UsesAttributeLabel()
     {
-        var a = new ServiceA();
+        ServiceA a = new();
         var snapshot = _projector.Project([a]);
+
         await Assert.That(snapshot.Nodes[0].Label).IsEqualTo("Service A");
     }
 
     [Test]
     public async Task Project_NoGroupAnnotations_GroupsIsNull()
     {
-        var a = new ServiceA();
-        var b = new ServiceB();
+        ServiceA a = new();
+        ServiceB b = new();
         var snapshot = _projector.Project([a, b]);
+
         await Assert.That(snapshot.Groups).IsNull();
     }
 
     [Test]
     public async Task Project_SemanticGroup_ProducesGroup()
     {
-        var a = new ServiceA();
-        var b = new ServiceB();
-        var group = new ServiceGroup { MemberA = a, MemberB = b };
+        ServiceA a = new();
+        ServiceB b = new();
+
+        ServiceGroup group = new()
+        {
+            MemberA = a,
+            MemberB = b
+        };
 
         var snapshot = _projector.Project([a, b, group]);
 
@@ -90,9 +111,14 @@ public class ReflectionGraphProjectorTests
     [Test]
     public async Task Project_SemanticGroup_ChildIdsMatchMemberNodes()
     {
-        var a = new ServiceA();
-        var b = new ServiceB();
-        var group = new ServiceGroup { MemberA = a, MemberB = b };
+        ServiceA a = new();
+        ServiceB b = new();
+
+        ServiceGroup group = new()
+        {
+            MemberA = a,
+            MemberB = b
+        };
 
         var snapshot = _projector.Project([a, b, group]);
 
