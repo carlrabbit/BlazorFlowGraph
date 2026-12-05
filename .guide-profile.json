@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 2,
+  "guideSystem": {
+    "repository": "carlrabbit/agentic-project-guides",
+    "version": "1.2.0",
+    "tag": "v1.2.0",
+    "revision": "5ff570119011ff0b7a4d29a7824d342e58ffb904",
+    "localPath": ".guide/system"
+  },
+  "appliedProfiles": [
+    {
+      "id": "base",
+      "version": "1.2.0",
+      "scopes": [
+        {
+          "kind": "repository"
+        }
+      ]
+    },
+    {
+      "id": "dotnet-library",
+      "version": "1.2.0",
+      "scopes": [
+        {
+          "kind": "repository"
+        }
+      ]
+    }
+  ],
+  "repositoryRole": "capability-provider",
+  "maturityStage": "implementation-ready",
+  "executionModel": {
+    "baselineImplementationModel": "unconfirmed",
+    "defaultImplementationMode": "ai-executed",
+    "documentationSync": "separate-pass",
+    "releaseReadiness": "separate-pass",
+    "humanReview": "milestone-scoped"
+  },
+  "engineeringCommands": {
+    "canonicalInterface": "eng",
+    "implementation": "repository-specific",
+    "supportedLaunchers": [
+      "Bash (legacy; migration pending)"
+    ],
+    "testedPlatforms": []
+  },
+  "activeDocumentationLayers": [
+    "engineering",
+    "milestones",
+    "specs",
+    "architecture",
+    "decisions",
+    "public-docs"
+  ],
+  "inactiveDocumentationLayers": [
+    "tbps",
+    "unmanaged-guide-copies"
+  ],
+  "planningExtensions": [
+    {
+      "id": "dotnet-ai-workbench",
+      "version": "0.1.0"
+    }
+  ]
+}
