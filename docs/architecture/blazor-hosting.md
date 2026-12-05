@@ -15,6 +15,8 @@ Public package/release boundaries are specified in:
 
 # Constraints
 
+- The intended product hosting target is Blazor Interactive Server, recovered from the explicit May 8–9 user direction. Other hosting modes are not supported commitments; verify actual integration in the product assessment rather than changing behavior during M0012.
+
 - Blazor components must remain thin
 - Blazor must not own graph layout, reconciliation, or rendering logic
 - integration paths should stay aligned with the packaged browser bundle and supported services
@@ -40,7 +42,6 @@ Public package/release boundaries are specified in:
 
 - [`system-overview.md`](system-overview.md)
 - [`../integration/guide.md`](../integration/guide.md)
-- [`../ai/architecture.md`](../ai/architecture.md)
 - [`../specs/viewport-and-navigation.md`](../specs/viewport-and-navigation.md)
 - [`../specs/multi-view-navigation.md`](../specs/multi-view-navigation.md)
 - [`../specs/minimap-overview.md`](../specs/minimap-overview.md)
