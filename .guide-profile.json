@@ -39,9 +39,7 @@
   "engineeringCommands": {
     "canonicalInterface": "eng",
     "implementation": "repository-specific",
-    "supportedLaunchers": [
-      "Bash"
-    ],
+    "supportedLaunchers": ["Bash"],
     "testedPlatforms": []
   },
   "activeDocumentationLayers": [
@@ -52,10 +50,7 @@
     "decisions",
     "public-docs"
   ],
-  "inactiveDocumentationLayers": [
-    "tbps",
-    "unmanaged-guide-copies"
-  ],
+  "inactiveDocumentationLayers": ["tbps", "unmanaged-guide-copies"],
   "planningExtensions": [
     {
       "id": "dotnet-ai-workbench",
