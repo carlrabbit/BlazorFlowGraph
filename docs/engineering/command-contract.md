@@ -1,4 +1,7 @@
-# Command Contract
+# Legacy engineering command inventory
+
+Historical executable substrate pending M0012. The [Windows target contract](windows-command-contract.md) supersedes conflicting rules for the migration; this inventory does not impose additional validation or publishing obligations. Replace this document or make it a forwarder when the Windows scripts are implemented.
+
 
 This document defines the canonical engineering commands for BlazorFlowGraph.
 

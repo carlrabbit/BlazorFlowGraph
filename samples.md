@@ -1,17 +1,10 @@
 # Samples
 
-This repository currently includes five runnable samples under `/samples`. They are intended to show focused slices of the BlazorFlowGraph stack rather than a single end-to-end demo application.
+This repository contains the sample applications registered in samples/SAMPLES.json under `/samples`. They are intended to show focused slices of the BlazorFlowGraph stack rather than a single end-to-end demo application.
 
 ## Running all samples
 
-```bash
-./tooling/scripts/run-samples-all.sh
-bash tooling/scripts/run-samples-all.sh --dry-run
-```
-
-Open the sample index on `http://localhost:5100` (or your workspace-forwarded equivalent URL).
-The sample devcontainer entry point is `.devcontainer/samples/devcontainer.json`, which runs `bash tooling/scripts/run-samples-all.sh --detach --log-file /tmp/blazor-flow-graph-samples.log`.
-That detached launcher manages the fixed sample ports `5100` through `5105`, stores PID files under `/tmp/blazor-flow-graph-samples`, and treats an already-running complete sample set as a successful no-op.
+See [M0012 target](docs/engineering/windows-command-contract.md#samples) for the local Windows launcher. Until migration is implemented, existing Bash scripts are legacy. The registry is authoritative; index is port 5100, with local loopback hosting after migration.
 
 ## Sample index
 
@@ -23,6 +16,7 @@ That detached launcher manages the fixed sample ports `5100` through `5105`, sto
 | `LayoutPlayground` | Lets you vary graph size and optional grouping. | Layout stability and grouping | `5103` | `dotnet run --project samples/LayoutPlayground/LayoutPlayground.csproj --launch-profile Sample` |
 | `LargeGraphStress` | Generates larger synthetic graphs with density and seed controls. | Scale and performance exploration | `5104` | `dotnet run --project samples/LargeGraphStress/LargeGraphStress.csproj --launch-profile Sample` |
 | `SemanticAnnotations` | Projects annotated CLR objects into a graph. | Semantic modeling and reflection-based projection | `5105` | `dotnet run --project samples/SemanticAnnotations/SemanticAnnotations.csproj --launch-profile Sample` |
+| `VisualIdentityWorkshop` | Experimental theme iteration | Visual design | `5106` | `dotnet run --project samples/VisualIdentityWorkshop/VisualIdentityWorkshop.csproj --launch-profile Sample` |
 
 ## MinimalViewer
 

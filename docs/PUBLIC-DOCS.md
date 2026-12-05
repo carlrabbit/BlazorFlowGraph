@@ -75,7 +75,7 @@ When public docs are updated, review and synchronize:
 - `README.md`
 - `docs/ENGINEERING.md`
 - `docs/engineering/public-documentation.md`
-- `docs/workflows/public-docs.md`
+- applicable canonical engineering command contract
 
 ## Document Contract
 

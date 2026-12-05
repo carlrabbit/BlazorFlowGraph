@@ -1,7 +1,7 @@
 # M0012 — Windows-local development migration
 
 **ID:** M0012
-**State:** draft
+**State:** ready
 **Type:** migration
 
 ## Goal
@@ -34,7 +34,7 @@ Required: Windows commands, generated browser bundle path, Workbench policy, sam
 
 ## Validation
 
-Run on the actual Windows executor, with installed .NET 10, Bun, PowerShell 7, Git, pinned Workbench and Chromium. Repository inspection confirmed existing scripts, solution, registry, test packages, committed bundle and packaging checks; no Windows commands have been executed by planner. The Windows executor/model and essential tool availability are not yet established for this project; readiness remains draft pending confirmation. Verify feasibility before implementation authorization. Local browser dependencies may be restored/installed through Bun/Playwright; missing workstation tools require operator resolution.
+Run on the actual Windows executor, with installed .NET 10, Bun, PowerShell 7, Git, pinned Workbench and Chromium. Repository inspection confirmed existing scripts, solution, registry, test packages, committed bundle and packaging checks; no Windows commands have been executed by planner. The user confirmed on 2026-12-05 that this uses the same local Windows development machine, Workbench installation and baseline implementation model as the other current projects. The Workbench repository's current .guide-profile.json documents ai-executed implementation and tested Windows 11/PowerShell. Environmental feasibility: documented/user-confirmed workstation and tool deployment; project-specific .NET 10 SDK resolution, Bun, Git, PowerShell and Chromium availability remain assumed pending bounded preflight. Implementation feasibility: native CLI/script migration using existing scripts and explicit target contracts, no visual-design judgment required. Verification feasibility: local Windows shell, repository checkout, loopback HTTP, actual Chromium, NuGet restore and local artifacts; no CI or external publication needed. Preflight: verify pwsh, git, dotnet --version (from repo, resolves global.json), bun --version, Workbench deployment identity and ability to run commands. Restore E2E dependencies and install Chromium via existing Playwright tooling when needed. If required executable, access or permissions are missing, report BLOCKED to operator; do not substitute a different SDK or mock the browser. Actual Windows test status is recorded only after execution.
 
 - Establish baseline using existing direct native .NET/Bun commands where Bash is unavailable; record preexisting failures, do not pretend old Linux scripts ran on Windows. Do not make full old release qualification a prerequisite.
 - After migration and formatting, run eng/check.ps1; confirm all existing .NET and TS test invocations and typechecks complete, no swallowed native failures. Exercise representative negative path (e.g. invalid registry or missing required artifact) and confirm nonzero result. Ensure bundle copy hash equals fresh host output, then actual sample serves current asset; no successful stale bundle.
@@ -43,7 +43,7 @@ Run on the actual Windows executor, with installed .NET 10, Bun, PowerShell 7, G
 - Run eng/release-check.ps1 -Version 0.0.0-local after final code state; this is justified infrastructure qualification, not product release. Verify five package identities/version and exact generated static asset, isolated consumer compile, real sample builds, declaration/public-doc checks. Check release prep invalid tag/non-main rejection and publish selection without pushing. Do not run real publish or tag.
 - Inspect final diff for unrelated semantic changes, untracked source formatting, generated/vendored guide edits, legacy launch paths and active documentation conflicts. Confirm pinned snapshot tree unchanged and no hosted workflows. Update actual supportedLaunchers/testedPlatforms in metadata based on evidence, not aspiration.
 
-No additional evidence registry, broad browser suite, benchmark run, compatibility audit or formal human gate. Actual public release qualification for a future release candidate remains deferred.
+No additional evidence registry, broad browser suite, benchmark run, compatibility audit or formal human gate. Actual public release qualification for a future release candidate remains deferred. Planner readiness review: target and failure behavior specified, actual existing test/asset/package paths inspected, runtime semantics protected, Workbench operations ordered, obligation IDs match ledger. Remaining local tool checks are routine preflight given confirmed execution locus. No claim that existing Windows build or release checks already pass.
 
 ## Operational instructions
 

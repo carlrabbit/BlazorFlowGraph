@@ -12,4 +12,4 @@ Plan coherent agent-scale outcomes; resolve material design choices and validati
 
 Historical product rationale is curated under docs/research/; operative architecture, behavior and decisions remain in their current authority layers. M0011 is proposed, not a commitment to implement next. Reassess the roadmap after local engineering migration and a review of actual product behavior.
 
-The baseline executor model has not yet been confirmed for this project; do not assume planner capability or declare substantive work ready until its actual execution and verification prerequisites are resolved.
+The user confirmed on 2026-12-05 the same Windows 11 workstation, Workbench installation and baseline implementation model as the other current projects. Baseline metadata follows the Workbench project's ai-executed configuration; no more specific model ID is asserted. Workbench main records Windows 11/PowerShell as tested. Project-specific SDK, Bun, browser and execution checks remain a bounded preflight and milestone verification, not claims of existing BlazorFlowGraph Windows qualification.

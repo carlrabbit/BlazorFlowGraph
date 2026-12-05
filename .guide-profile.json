@@ -30,7 +30,7 @@
   "repositoryRole": "capability-provider",
   "maturityStage": "implementation-ready",
   "executionModel": {
-    "baselineImplementationModel": "unconfirmed",
+    "baselineImplementationModel": "ai-executed",
     "defaultImplementationMode": "ai-executed",
     "documentationSync": "separate-pass",
     "releaseReadiness": "separate-pass",
@@ -40,7 +40,7 @@
     "canonicalInterface": "eng",
     "implementation": "repository-specific",
     "supportedLaunchers": [
-      "Bash (legacy; migration pending)"
+      "Bash"
     ],
     "testedPlatforms": []
   },

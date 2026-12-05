@@ -61,24 +61,15 @@ Public contract references:
 
 - [`docs/TERMINOLOGY.md`](docs/TERMINOLOGY.md)
 - [`docs/GUARDRAILS.md`](docs/GUARDRAILS.md)
-- [`docs/TBPS.md`](docs/TBPS.md)
+- [`docs/PROJECT-GUIDANCE.md`](docs/PROJECT-GUIDANCE.md)
 - [`docs/SPECS.md`](docs/SPECS.md)
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
 - [`docs/DECISIONS.md`](docs/DECISIONS.md)
-- [`docs/WORKFLOWS.md`](docs/WORKFLOWS.md)
 - [`docs/ENGINEERING.md`](docs/ENGINEERING.md)
 
-## Canonical Engineering Commands
+## Contributor engineering
 
-```bash
-./eng/restore.sh
-./eng/build.sh
-./eng/test.sh
-./eng/format.sh
-./eng/check.sh
-./eng/public-docs.sh
-./eng/release-check.sh 0.0.0-local
-```
+Development is moving to local Windows execution under [M0012](docs/milestones/M0012-windows-local-rebaseline.md). See [engineering](docs/ENGINEERING.md) for the existing and target command contracts. Hosted CI and tag-triggered package publication have been removed from the migration branch.
 
 ## License
 

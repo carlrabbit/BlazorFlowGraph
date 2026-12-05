@@ -7,11 +7,11 @@
 ## Constraints
 
 - Keep canonical .NET execution routed through `eng/` scripts and `docs/engineering/command-contract.md`.
-- Do not use `dotnet test` for repository test projects that run through Microsoft Testing Platform command hosts; follow the documented `eng/test.sh` path.
+- Do not use `dotnet test` for repository test projects that run through Microsoft Testing Platform command hosts; follow the documented canonical test command (M0012 target eng/test.ps1).
 - Keep central NuGet package version management in `Directory.Packages.props`.
 - Do not hardcode NuGet package versions in individual `.csproj` files.
 - Keep XML/public API docs consumer-oriented: intent, contract, constraints, and failure behavior.
-- Public API changes must be intentional and validated by `./eng/public-api.sh` before release.
+- Public API changes must be intentional and validated by the canonical public-api declaration check before release.
 
 ## Authority
 
