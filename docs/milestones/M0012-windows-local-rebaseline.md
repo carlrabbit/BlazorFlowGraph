@@ -59,4 +59,47 @@ Planner-defined target behavior above and referenced target contracts are bindin
 
 ## Completion note
 
-Pending. Record delivered outcome, deployment identity, trace/format results, Windows commands actually executed and results, known residual risks, deferred release qualification and final disposition.
+**Final disposition: BLOCKED.** Every obligation except AC-04 (E2E gate) is delivered and evidenced below. The E2E gate has not passed through `eng/e2e.ps1` as shipped; the blocker is environmental and needs a planning decision.
+
+**Deployment identity.** Workbench revision recorded at session entry: `f2c7991f9b186f2ae644c706e9f6f613b7e77424-20261205T100816Z-c568bd93`. Not re-verified with `--build-info` in the final shell, where `WORKBENCH_REVISION` was unset.
+
+**Autoformat and trace.**
+- Managed policy: `5f8ff01`.
+- Normalization of 21 tracked C# files: `1400a59`. `tests/package-smoke/consumer-program.cs` is excluded because it is not owned by an SDK project.
+- Regression: Autoformat's unused-using removal deleted `using BlazorFlowGraph.Protocol;` from `samples/LargeGraphStress/SyntheticGraphGenerator.cs`, and the sample stopped compiling. The sample is outside `eng/check.ps1`, so the gate did not catch it. Accepted workaround: restore the using after formatting and before final build validation (`5e6c3b8`). Autoformat, its policy, file eligibility and the build gate are unchanged; the workbench defect is tracked separately.
+- AgenTrace: invocation-level only, per the clarification. No tracing code is in the repository. The installed CLI has no `status` command, so the session record is not independently confirmed here.
+
+**Windows commands executed (final state, on `planning/M0012-windows-local-rebaseline`).**
+
+| Command / check | Result |
+|---|---|
+| `eng/check.ps1` (on `5e6c3b8`) | Pass |
+| `eng/release-check.ps1 -Version 0.0.0-local` | Pass (non-publishing) |
+| `eng/package-smoke.ps1 -Version 0.0.0-local` | Pass after two script fixes (`7999fbd`) |
+| `eng/package-smoke.ps1 -Version 9.9.9-missing` (negative) | Exit 1, names every missing artifact |
+| `eng/prepare-release.ps1 -Tag v1.2.3` (malformed) | Rejected (format) |
+| `eng/prepare-release.ps1 -Tag v1.2.3.4` on this branch | Rejected: commit not reachable from `origin/main` (checked on a clean tree); no tag created |
+| `eng/publish.ps1 -Version 0.0.0-local -DryRun` (no `NUGET_API_KEY`) | Selected 5 packages, nothing pushed |
+| `eng/samples.ps1 -DryRun` / `-Detach` | Pass: all seven ready on 127.0.0.1:5100–5106 |
+| `eng/samples.ps1 -Detach` repeated | No-op |
+| Occupied port (disposable listener on 5103) | `-Detach` exits 1 before any launch; listener survives |
+| Partial failure (owned `layout-playground` tree killed) | `-Detach` exits 1 naming the six owned survivors; `-Stop` cleans the rest; all ports released |
+| Foreground (one owned child killed) | Launcher exits 1; all ports released; state removed |
+| `-Stop` | Pass; state cleared |
+| Browser check of every index link (real Chromium) | 7 of 7 pass (HTTP 200, rendered content); MinimalViewer shows 6 SVG nodes |
+| Served bundle | `dataflow-visualizer.js` SHA256 `C946AED4…AB20` matches host output |
+| `eng/e2e.ps1` as shipped | **Fails in this session before any test runs** (see blocker) |
+
+**E2E blocker (AC-04).** Playwright's `webServer` runs its command through `cmd.exe`. In this session the user `PATH` is 8,923 characters, above the 8,191-character limit `cmd.exe` accepts. Under that limit, `cmd.exe` expands `%PATH%` to nothing and cannot resolve external programs (`where`, `hostname`, `dotnet`). Full-path invocations work. Diagnostic: with `PATH` trimmed to 7,796 characters in the `eng/e2e.ps1` process only, the unmodified script passes (1 test passed, MinimalViewer SVG rendered in Chromium). This is evidence, not the gate. The stale `workbench-m0035-*` and `yadg` temp entries account for most of the length. Options for planning: (a) remove stale entries from the user PATH (workstation change, needs operator approval); (b) have `eng/e2e.ps1` pass a sanitized child `PATH` (repository change, planner decision); (c) change the `webServer` mechanism.
+
+**Fixes made during qualification.**
+- `eng/package-smoke.ps1`: `dotnet add --source local-candidate` resolved as a folder path. The explicit `--source` was dropped; the generated `NuGet.Config` mapping now drives resolution.
+- The smoke consumer never restored Projection or Semantics, which the expected-package check requires. It now references them explicitly. The smoke consumer's code is unchanged.
+
+**Residual risks.**
+- E2E gate not passed (above).
+- Autoformat may strip the restored using again; the samples are outside the build gate. Both are open.
+- Autoformat does not cover `tests/package-smoke/consumer-program.cs` or Razor files.
+- Release qualification passes locally only; no public release is qualified, and no publish or tag was run.
+
+**Deferred.** Publication, tag creation, and actual release qualification for a future release candidate.

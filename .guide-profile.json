@@ -39,8 +39,8 @@
   "engineeringCommands": {
     "canonicalInterface": "eng",
     "implementation": "repository-specific",
-    "supportedLaunchers": ["Bash"],
-    "testedPlatforms": []
+    "supportedLaunchers": ["PowerShell"],
+    "testedPlatforms": ["Windows 11 Pro 10.0.26300 with PowerShell 7.7.0"]
   },
   "activeDocumentationLayers": [
     "engineering",
