@@ -59,7 +59,17 @@ Planner-defined target behavior above and referenced target contracts are bindin
 
 ## Completion note
 
-**Final disposition: BLOCKED.** Every obligation except AC-04 (E2E gate) is delivered and evidenced below. The E2E gate has not passed through `eng/e2e.ps1` as shipped; the blocker is environmental and needs a planning decision.
+**Final disposition: COMPLETE.** All nine obligations are delivered and evidenced below. The E2E gate was initially blocked by a workstation environment defect, which the operator authorized and corrected (see the workstation correction below). The unmodified `eng/e2e.ps1` then passed.
+
+**Workstation correction (operator-authorized, user scope only).** The user-level PATH had grown to 8,034 characters over 77 entries, largely from temporary Workbench, smoke-test and SDK-update directories (`dotnet/sdk#56512`). This pushed `PATH` above the 8,191-character limit `cmd.exe` accepts; past that limit `cmd.exe` cannot resolve external programs, which blocked the Playwright `webServer`. 62 obsolete temporary entries were removed. `DOTNET_ADD_GLOBAL_TOOLS_TO_PATH=false` was set at user level. The Machine PATH and the Workbench `bin` directory were not changed. No temporary directories were deleted. Before and after values:
+
+| Scope | Before (length / entries) | After (length / entries) |
+|---|---|---|
+| User | 8,034 / 77 | 707 / 15 |
+| Machine | 701 / 17 | 701 / 17 (unchanged) |
+| Fresh logon-style environment (expanded machine + user) | n/a | 1,400 |
+
+Verified in a fresh `cmd.exe`: `hostname` and `dotnet` resolve; `agenttrace`, `dotnet-autoformat` and `dotnet-hygiene` resolve from `C:\Users\carlt\DotNetAiWorkbench\bin` and run.
 
 **Deployment identity.** Workbench revision recorded at session entry: `f2c7991f9b186f2ae644c706e9f6f613b7e77424-20261205T100816Z-c568bd93`. Not re-verified with `--build-info` in the final shell, where `WORKBENCH_REVISION` was unset.
 
@@ -88,17 +98,19 @@ Planner-defined target behavior above and referenced target contracts are bindin
 | `-Stop` | Pass; state cleared |
 | Browser check of every index link (real Chromium) | 7 of 7 pass (HTTP 200, rendered content); MinimalViewer shows 6 SVG nodes |
 | Served bundle | `dataflow-visualizer.js` SHA256 `C946AED4…AB20` matches host output |
-| `eng/e2e.ps1` as shipped | **Fails in this session before any test runs** (see blocker) |
+| `eng/e2e.ps1` (unmodified) after the workstation correction | Pass: 1 test passed; MinimalViewer SVG rendered in real Chromium via the Playwright `webServer` |
+| `eng/e2e.ps1` before the correction | Failed before any test ran: `cmd.exe` could not resolve external programs (PATH length) |
 
-**E2E blocker (AC-04).** Playwright's `webServer` runs its command through `cmd.exe`. In this session the user `PATH` is 8,923 characters, above the 8,191-character limit `cmd.exe` accepts. Under that limit, `cmd.exe` expands `%PATH%` to nothing and cannot resolve external programs (`where`, `hostname`, `dotnet`). Full-path invocations work. Diagnostic: with `PATH` trimmed to 7,796 characters in the `eng/e2e.ps1` process only, the unmodified script passes (1 test passed, MinimalViewer SVG rendered in Chromium). This is evidence, not the gate. The stale `workbench-m0035-*` and `yadg` temp entries account for most of the length. Options for planning: (a) remove stale entries from the user PATH (workstation change, needs operator approval); (b) have `eng/e2e.ps1` pass a sanitized child `PATH` (repository change, planner decision); (c) change the `webServer` mechanism.
+**E2E blocker (AC-04), resolved.** Playwright's `webServer` runs its command through `cmd.exe`. The user PATH had exceeded the 8,191-character limit `cmd.exe` accepts, so `cmd.exe` expanded `%PATH%` to nothing and could not resolve external programs. After the workstation correction, the repository gate needed no change; no test infrastructure was redesigned. The earlier per-process trim was diagnostic only and is superseded by the passing run above.
+
+**Running processes.** Shells and agent processes started before the correction still hold the old environment (PATH 8,923 characters). They must be restarted to inherit the corrected user environment.
 
 **Fixes made during qualification.**
 - `eng/package-smoke.ps1`: `dotnet add --source local-candidate` resolved as a folder path. The explicit `--source` was dropped; the generated `NuGet.Config` mapping now drives resolution.
 - The smoke consumer never restored Projection or Semantics, which the expected-package check requires. It now references them explicitly. The smoke consumer's code is unchanged.
 
 **Residual risks.**
-- E2E gate not passed (above).
-- Autoformat may strip the restored using again; the samples are outside the build gate. Both are open.
+- Autoformat may strip the restored using again; the samples are outside the build gate. Both are open; the workbench defect is tracked separately.
 - Autoformat does not cover `tests/package-smoke/consumer-program.cs` or Razor files.
 - Release qualification passes locally only; no public release is qualified, and no publish or tag was run.
 
