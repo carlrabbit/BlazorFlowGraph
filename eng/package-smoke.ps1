@@ -96,7 +96,11 @@ try {
     $env:NUGET_PACKAGES = $cache
     Push-Location -LiteralPath $consumer
     try {
-        Invoke-Native -FilePath 'dotnet' -Arguments @('add', 'Consumer.csproj', 'package', 'BlazorFlowGraph.Blazor', '--version', $packageVersion, '--source', 'local-candidate')
+        Invoke-Native -FilePath 'dotnet' -Arguments @('add', 'Consumer.csproj', 'package', 'BlazorFlowGraph.Blazor', '--version', $packageVersion)
+        # Reference the packages Blazor does not pull in transitively so that every
+        # candidate package is restored from the local source, not just the closure.
+        Invoke-Native -FilePath 'dotnet' -Arguments @('add', 'Consumer.csproj', 'package', 'BlazorFlowGraph.Projection', '--version', $packageVersion)
+        Invoke-Native -FilePath 'dotnet' -Arguments @('add', 'Consumer.csproj', 'package', 'BlazorFlowGraph.Semantics', '--version', $packageVersion)
         Invoke-Native -FilePath 'dotnet' -Arguments @('restore', 'Consumer.csproj', '--configfile', 'NuGet.Config')
         Invoke-Native -FilePath 'dotnet' -Arguments @('build', 'Consumer.csproj', '--no-restore', '--configuration', 'Release')
         Invoke-Native -FilePath 'dotnet' -Arguments @('run', '--no-build', '--configuration', 'Release', '--project', 'Consumer.csproj')
