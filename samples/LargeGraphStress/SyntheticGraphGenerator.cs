@@ -1,3 +1,5 @@
+using BlazorFlowGraph.Protocol;
+
 namespace LargeGraphStress;
 
 /// <summary>
