@@ -6,7 +6,7 @@ Define the non-publishing release-readiness validation workflow.
 
 # Constraints
 
-- release readiness must route through `./eng/release-check.sh <version>`
+- release readiness must route through `eng/release-check.ps1 <version>`
 - release check includes package smoke, public API, samples, and public docs validation
 - release check never publishes packages
 
@@ -26,7 +26,7 @@ Define the non-publishing release-readiness validation workflow.
 
 # Validation
 
-- `.github/workflows/nuget-publish.yml` runs `./eng/release-check.sh <version>` before `./eng/publish.sh`
+- `.github/workflows/nuget-publish.yml` runs `eng/release-check.ps1 <version>` before `eng/publish.ps1`
 
 # Authority
 

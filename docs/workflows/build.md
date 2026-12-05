@@ -33,7 +33,7 @@ Define how repository builds are executed in automation using canonical `eng/` c
 
 # Validation
 
-- `.github/workflows/ci.yml` runs canonical `eng/` build path (`./eng/check.sh`)
+- `.github/workflows/ci.yml` runs canonical `eng/` build path (`eng/check.ps1`)
 
 # Authority
 

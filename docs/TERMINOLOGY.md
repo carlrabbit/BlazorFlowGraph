@@ -54,7 +54,7 @@ The NuGet-facing package documentation source, currently `public-docs/nuget/pack
 Consumer-facing diagnostic guidance, including `public-docs/diagnostics.md` and pages under `public-docs/diagnostics/`.
 
 # Public API Baseline
-Baseline declaration files under `tests/package-smoke/public-api/` used by `./eng/public-api.sh` to keep API changes intentional and release-noted.
+Baseline declaration files under `tests/package-smoke/public-api/` used by `eng/public-api.ps1` to keep API changes intentional and release-noted.
 
 # Specification
 A durable behavior document that defines invariants, contracts, failure semantics, and validation expectations for a named area.

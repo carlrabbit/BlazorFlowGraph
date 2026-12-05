@@ -6,7 +6,7 @@ Define how public documentation consistency is validated.
 
 # Constraints
 
-- workflow validation must route through `./eng/public-docs.sh`
+- workflow validation must route through `eng/public-docs.ps1`
 - public docs are consumer-facing and do not replace internal specs as authority
 
 # Triggers
@@ -26,8 +26,8 @@ Define how public documentation consistency is validated.
 
 # Validation
 
-- `.github/workflows/ci.yml` runs `./eng/public-docs.sh`
-- release flow runs `./eng/public-docs.sh` through `./eng/release-check.sh <version>`
+- `.github/workflows/ci.yml` runs `eng/public-docs.ps1`
+- release flow runs `eng/public-docs.ps1` through `eng/release-check.ps1 <version>`
 
 # Authority
 

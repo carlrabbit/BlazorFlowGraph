@@ -6,9 +6,9 @@ Define package generation workflow intent using canonical repository packaging c
 
 # Constraints
 
-- package generation must use `./eng/package.sh <version>`
-- packaging remains explicit and separate from default `eng/check.sh` validation
-- package smoke validation is release-oriented via `./eng/package-smoke.sh <version>`
+- package generation must use `eng/package.ps1 <version>`
+- packaging remains explicit and separate from default `eng/check.ps1` validation
+- package smoke validation is release-oriented via `eng/package-smoke.ps1 <version>`
 
 # Non-Goals
 
@@ -36,8 +36,8 @@ Define package generation workflow intent using canonical repository packaging c
 
 # Validation
 
-- package generation in workflow YAML routes through `./eng/package.sh`
-- package generation is not part of `eng/check.sh`
+- package generation in workflow YAML routes through `eng/package.ps1`
+- package generation is not part of `eng/check.ps1`
 
 # Authority
 

@@ -1,188 +1,25 @@
-# Legacy engineering command inventory
+# Engineering command contract (forwarder)
 
-Historical executable substrate pending M0012. The [Windows target contract](windows-command-contract.md) supersedes conflicting rules for the migration; this inventory does not impose additional validation or publishing obligations. Replace this document or make it a forwarder when the Windows scripts are implemented.
+The canonical engineering commands are the Windows PowerShell 7 scripts under `eng/`. The normative contract, including
+behavior, failure semantics and publication boundaries, is the [Windows command contract](windows-command-contract.md).
+The Bash commands and their hosted-CI routing were retired in M0012.
 
+| Command | Purpose |
+|---|---|
+| `eng/restore.ps1` | `dotnet restore BlazorFlowGraph.slnx` and `bun install --frozen-lockfile` |
+| `eng/build.ps1 [-Version <v>] [-Tag <t>]` | TypeScript builds, packaged bundle regeneration with byte verification, Release solution build |
+| `eng/test.ps1` | Four .NET test hosts (`--no-build`) and TypeScript package tests |
+| `eng/check.ps1` | Fast gate: restore, build, test, `bun run check`, source typechecks |
+| `eng/format.ps1` | Explicit mutation: Autoformat C# normalization, then Biome formatting (clean checkpoint required) |
+| `eng/e2e.ps1` | Real Chromium against MinimalViewer on port 5101 (separate from the fast gate) |
+| `eng/samples.ps1 [-DryRun] [-Detach] [-Stop] [-LogFile <p>] [-BindHost <ip>]` | Registry-driven sample launcher |
+| `eng/package.ps1 -Version <v> [-Tag <t>]` | Version-matched candidate NuGet packages in `artifacts/nuget` |
+| `eng/package-smoke.ps1 -Version <v>` | Isolated consumer validation of the five candidate packages |
+| `eng/release-check.ps1 -Version <v> [-Tag <t>]` | Non-publishing candidate qualification |
+| `eng/prepare-release.ps1 -Tag vX.X.X.X` | Tag and commit validation (no tag mutation, no push) |
+| `eng/publish.ps1 -Version <v> [-Tag <t>] [-DryRun]` | Explicit NuGet publication of selected candidates (never part of checks) |
+| `eng/public-api.ps1`, `eng/public-docs.ps1` | Public declaration and public documentation validation |
+| `eng/benchmark.ps1` | Diagnostic: no benchmark projects are configured |
+| `tooling/scripts/validate-samples-registry.ps1` | Sample registry validation (accepts disposable fixtures) |
 
-This document defines the canonical engineering commands for BlazorFlowGraph.
-
-Agents and CI must use these commands instead of inventing raw `dotnet`, `bun`, or script invocations.
-
-## Required commands
-
-### `./eng/restore.sh`
-
-Restores all .NET and frontend (Bun) tooling.
-
-```sh
-./eng/restore.sh
-```
-
-Runs:
-- `dotnet restore BlazorFlowGraph.slnx`
-- `bun install --frozen-lockfile`
-
-### `./eng/build.sh`
-
-Builds the repository without restoring. Requires a prior `./eng/restore.sh`.
-
-```sh
-./eng/build.sh
-```
-
-Runs:
-- `dotnet build BlazorFlowGraph.slnx --no-restore --configuration Release`
-- `bun run --cwd <package> build` for TypeScript packages
-
-Optional environment variables:
-- `RELEASE_VERSION` — optional release version properties for build outputs
-- `RELEASE_TAG` — optional informational version tag (defaults to `RELEASE_VERSION`)
-- `REFRESH_PACKAGED_BROWSER_BUNDLE=1` — refreshes `src/DotNet/BlazorFlowGraph.Blazor/wwwroot/js/dataflow-visualizer.js`
-
-### `./eng/test.sh`
-
-Runs fast (default) tests only. Excludes slow, e2e, benchmark, and package-smoke work.
-
-```sh
-./eng/test.sh
-```
-
-Runs:
-- `dotnet run --no-build --project tests/DotNet/BlazorFlowGraph.*.Tests --configuration Release`
-- `bun run --cwd <package> test` for TypeScript packages
-
-### `./eng/format.sh`
-
-Formats all .NET and TypeScript/JavaScript source files.
-
-```sh
-./eng/format.sh
-```
-
-### `./eng/check.sh`
-
-Canonical completion gate. Agents must run this before declaring implementation work complete.
-
-```sh
-./eng/check.sh
-```
-
-Runs in order:
-1. `./eng/restore.sh`
-2. `./eng/build.sh`
-3. `./eng/test.sh`
-4. `dotnet format BlazorFlowGraph.slnx --verify-no-changes`
-5. `bun run check` + TypeScript typechecks
-
-### `./eng/benchmark.sh`
-
-Runs benchmarks (non-default).
-
-```sh
-./eng/benchmark.sh
-```
-
-### `./eng/package.sh <version>`
-
-Packs all `IsPackable` projects from `src/DotNet` into `artifacts/nuget`.
-
-```sh
-./eng/package.sh 1.0.0
-```
-
-Equivalent environment form is also supported:
-
-```sh
-RELEASE_VERSION=1.0.0 ./eng/package.sh
-```
-
-### `./eng/package-smoke.sh <version>`
-
-Validates local package artifacts as a real consumer.
-
-```sh
-./eng/package-smoke.sh 1.0.0
-```
-
-Validation includes:
-- local artifact presence checks
-- clean consumer project restore/build using local package source
-- public API usage compile check
-- static web asset presence check for Blazor package
-
-### `./eng/public-api.sh`
-
-Validates intentional public API changes using explicit baseline declarations.
-
-```sh
-./eng/public-api.sh
-```
-
-Strategy (current explicit stub):
-- maintain one baseline declaration file per packable package in `tests/package-smoke/public-api/*.txt`
-- require an exact `PackageId: <id>` header per file
-- fail when a packable project has no matching baseline declaration
-- require release notes updates for intentional public API changes
-
-### `./eng/public-docs.sh`
-
-Validates required public documentation files and directories.
-
-```sh
-./eng/public-docs.sh
-```
-
-### `./eng/release-check.sh <version>`
-
-Runs non-publishing release-readiness validation.
-
-```sh
-./eng/release-check.sh 0.0.0-local
-```
-
-Runs in order:
-1. `./eng/check.sh`
-2. `./eng/build.sh`
-3. `./eng/package.sh <version>`
-4. `./eng/package-smoke.sh <version>`
-5. `./eng/samples.sh --dry-run`
-6. `./eng/public-api.sh`
-7. `./eng/public-docs.sh`
-
-Publishing is never part of `eng/release-check.sh`.
-
-## Optional commands
-
-### `./eng/samples.sh`
-
-Starts all sample apps.
-
-```sh
-./eng/samples.sh
-./eng/samples.sh --dry-run
-./eng/samples.sh --detach
-```
-
-### `./eng/publish.sh`
-
-Publishes `.nupkg` files from `artifacts/nuget` to NuGet.org.
-
-```sh
-NUGET_API_KEY=... ./eng/publish.sh
-```
-
-## Validation path
-
-Required local validation:
-
-```sh
-./eng/restore.sh
-./eng/build.sh
-./eng/test.sh
-./eng/check.sh
-```
-
-Release-readiness validation:
-
-```sh
-./eng/release-check.sh 0.0.0-local
-```
+Run commands from the repository root in PowerShell 7, for example `pwsh -File eng/check.ps1`.

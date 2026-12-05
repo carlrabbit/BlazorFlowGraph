@@ -1,5 +1,5 @@
 # Workflows
 
-Hosted GitHub Actions CI and tag-triggered NuGet publishing have been removed. Local engineering commands remain the execution interface; see [Engineering](ENGINEERING.md). M0012 defines the target Windows-local migration and explicit local release preparation. Until implemented, the legacy Bash commands are the existing executable substrate.
+Hosted GitHub Actions CI and tag-triggered NuGet publishing have been removed. Local PowerShell engineering commands are the execution interface; see [Engineering](ENGINEERING.md) and the [Windows command contract](engineering/windows-command-contract.md). Local release qualification (`eng/release-check.ps1`) never publishes; publication is only the explicit `eng/publish.ps1`. No push or tag authorizes publication.
 
-Historical workflow files under docs/workflows describe the retired hosted model and are not current workflow authority. The planner will reconcile durable release and validation requirements into local engineering authority. No push or tag authorizes publication.
+The files under docs/workflows were written for the retired hosted model. Their command routing has been rewritten to the `eng/*.ps1` commands, but references to `.github/workflows/*` describe removed YAML and are historical, not current workflow authority.

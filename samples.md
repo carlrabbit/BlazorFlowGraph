@@ -4,7 +4,16 @@ This repository contains the sample applications registered in samples/SAMPLES.j
 
 ## Running all samples
 
-See [M0012 target](docs/engineering/windows-command-contract.md#samples) for the local Windows launcher. Until migration is implemented, existing Bash scripts are legacy. The registry is authoritative; index is port 5100, with local loopback hosting after migration.
+Run every registered sample with one command from the repository root:
+
+```powershell
+pwsh -File eng/samples.ps1            # foreground; Ctrl+C stops the samples this run started
+pwsh -File eng/samples.ps1 -Detach   # background; stop with -Stop
+pwsh -File eng/samples.ps1 -Stop     # stops only the detached samples this launcher recorded
+pwsh -File eng/samples.ps1 -DryRun   # validates the registry and prints the plan
+```
+
+Samples bind to `127.0.0.1` on their registry ports. The registry `samples/SAMPLES.json` is authoritative; the sample index is at `http://127.0.0.1:5100/`. Details: [samples engineering](docs/engineering/samples.md).
 
 ## Sample index
 

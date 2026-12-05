@@ -6,7 +6,7 @@ Define how long-running test categories are handled explicitly outside the defau
 
 # Constraints
 
-- long-running tests must never be implied by default `eng/check.sh` validation
+- long-running tests must never be implied by default `eng/check.ps1` validation
 - execution must be explicit (manual dispatch, dedicated workflow, or explicit operator request)
 - long-running coverage must remain documented even when no dedicated workflow YAML exists
 

@@ -33,8 +33,8 @@ Define default short-running automated test validation for pull requests and mai
 
 # Validation
 
-- `.github/workflows/ci.yml` runs `./eng/check.sh` for canonical short validation
-- package-smoke remains outside default `./eng/test.sh` and is owned by release-check
+- `.github/workflows/ci.yml` runs `eng/check.ps1` for canonical short validation
+- package-smoke remains outside default `eng/test.ps1` and is owned by release-check
 
 # Authority
 

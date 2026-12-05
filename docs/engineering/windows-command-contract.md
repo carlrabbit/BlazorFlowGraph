@@ -1,6 +1,6 @@
-# Windows engineering command contract — M0012 target
+# Windows engineering command contract
 
-This is the planner-owned target contract for M0012. Until implementation, the legacy Bash commands are the existing executable substrate; do not claim these PowerShell commands already work. On completion, this document replaces the old command contract (or becomes its canonical target with a forwarder), and the engineering index must reflect actual supported commands.
+This is the canonical engineering command contract, established by M0012 and implemented in `eng/*.ps1` and `tooling/scripts/`. It replaces the retired Bash commands; [command contract](command-contract.md) is a forwarder to it. Commands are verified on the actual local Windows machine as recorded in the M0012 completion note. Publication, tags and remote mutation are never implied by any command other than the explicit `eng/publish.ps1`.
 
 ## Execution
 

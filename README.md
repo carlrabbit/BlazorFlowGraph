@@ -69,7 +69,7 @@ Public contract references:
 
 ## Contributor engineering
 
-Development is moving to local Windows execution under [M0012](docs/milestones/M0012-windows-local-rebaseline.md). See [engineering](docs/ENGINEERING.md) for the existing and target command contracts. Hosted CI and tag-triggered package publication have been removed from the migration branch.
+Development runs locally on Windows 11 with PowerShell 7, .NET 10, Bun and the local Workbench, established by [M0012](docs/milestones/M0012-windows-local-rebaseline.md). Start with `pwsh -File eng/check.ps1`; see [engineering](docs/ENGINEERING.md) for the command set. There is no hosted CI, and packages are published only through the explicit `eng/publish.ps1`.
 
 ## License
 
