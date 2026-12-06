@@ -77,7 +77,7 @@ Verified in a fresh `cmd.exe`: `hostname` and `dotnet` resolve; `agenttrace`, `d
 - Managed policy: `5f8ff01`.
 - Normalization of 21 tracked C# files: `1400a59`. `tests/package-smoke/consumer-program.cs` is excluded because it is not owned by an SDK project.
 - Regression: Autoformat's unused-using removal deleted `using BlazorFlowGraph.Protocol;` from `samples/LargeGraphStress/SyntheticGraphGenerator.cs`, and the sample stopped compiling. The sample is outside `eng/check.ps1`, so the gate did not catch it. Accepted workaround: restore the using after formatting and before final build validation (`5e6c3b8`). Autoformat, its policy, file eligibility and the build gate are unchanged; the workbench defect is tracked separately.
-- AgenTrace: invocation-level only, per the clarification. No tracing code is in the repository. Coverage and gaps are recorded below.
+- AgenTrace: invocation-level only, per the clarification. No tracing code is in the repository. Coverage is incomplete through agent failure, not tool limitation; see the gaps recorded below.
 
 **Sample registry validation (negative evidence).** Previously unexecuted; run for this closeout with the existing validator (`tooling/scripts/validate-samples-registry.ps1`), no samples started, actual registry unmodified:
 
@@ -89,10 +89,11 @@ Verified in a fresh `cmd.exe`: `hostname` and `dotnet` resolve; `agenttrace`, `d
 
 **AgenTrace evidence (`agenttrace report --session M0012`).**
 - Observed window: 2026-12-05T20:45:52Z to 23:22:20Z (02:36:28). Command coverage 00:14:17.790 across 24 paired commands, all by actor `implementer`. 8 commands reported failed or interrupted. Declared-operation coverage 0. Unattributed observed gaps 02:22:10.290. The report states that all activity is agent-reported and that durations are UTC differences between separate CLI calls.
-- Gap 1: activity before 20:45:52 (session entry, baseline and the earliest commits) is outside the recorded window.
-- Gap 2: after the failed `eng/samples.ps1 -Detach` at 21:11:47, no commands are recorded until the stop annotation at 23:22:20. The LargeGraphStress repair, the sample lifecycle and index checks, release-check and package smoke, the prepare-release and publish dry-run checks, the E2E pass and the workstation PATH correction are therefore not in the trace.
-- Gap 3: the trace records only commands invoked through `agenttrace command start/end`; no other activity can be shown.
-- These events were not reconstructed. Their results are carried by the command table and the ledger, which record actual results.
+These gaps are agent tracing failures, not limitations of AgenTrace. Tracing engineering command invocations was the implementing agent's responsibility, and it was not carried out completely.
+- Gap 1 (agent failure): the trace was not started at session entry, so activity before 20:45:52 (session entry, baseline and the earliest commits) is outside the recorded window.
+- Gap 2 (agent failure): after the failed `eng/samples.ps1 -Detach` at 21:11:47, the agent stopped wrapping engineering commands in `agenttrace command start/end` until the stop annotation at 23:22:20. The LargeGraphStress repair, the sample lifecycle and index checks, release-check and package smoke, the prepare-release and publish dry-run checks, the E2E pass and the workstation PATH correction are therefore not in the trace. The cause of the stop (a tooling fault or an omitted wrap) has not been established from the transcript.
+- Gap 3 (consequence of 1 and 2): only commands wrapped by `agenttrace command start/end` appear, so any unwrapped invocation is invisible.
+- These events were not reconstructed. Their results are carried by the command table and the ledger, which record actual results. The trace must not be presented as complete evidence of the session.
 
 **Windows commands executed (final state, on `planning/M0012-windows-local-rebaseline`).**
 
