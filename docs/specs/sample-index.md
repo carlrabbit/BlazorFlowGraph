@@ -1,3 +1,3 @@
-# Sample index
+# Superseded sample specification
 
-SampleIndex under samples/SampleIndex is a plain registry-driven static Blazor sample, independent of graph runtime. Display each entry from samples/SAMPLES.json with name, description, project path, port and link. A centralized browser URL resolver derives protocol/hostname from current location and substitutes assigned port/path; never hardcode one absolute host. Implemented by M0012: the Codespaces-forwarded host heuristics were removed; local direct-port mapping is used. Preserve visible error feedback if registry or URL resolution fails. Verify every registry entry and local link in the running index. No production portal, dynamic discovery or reverse proxy.
+M0013 replaces this contract with [Sample host and visual review](sample-host-and-review.md). Prior requirements remain in Git history and the M0012 milestone; they are not target requirements for the single-host migration.

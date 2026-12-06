@@ -18,6 +18,8 @@ Windows 11, PowerShell 7, Git, .NET SDK satisfying global.json (10.0.100/latestM
 
 ## Browser verification
 
+**M0013 transition:** [sample host and review](../specs/sample-host-and-review.md) supersedes the sample/E2E/release sample-build requirements below for M0013. Existing commands remain the M0012 executable baseline until implementation; synchronize this contract after migration.
+
 eng/e2e.ps1 explicitly runs existing tests/E2E Playwright suite on Chromium. Keep separate from fast checks. Install/restore its existing package dependencies using Bun in tests/E2E (outside current root workspace); create/track local lockfile if needed, use frozen install thereafter. No new JS toolchain. Invoke Playwright via Bun with current package; install Chromium through existing package as necessary. Use registry MinimalViewer port 5101 and explicit local HTTP binding; Playwright webServer owns its process, use no-launch-profile and explicit URL, do not reuse arbitrary existing server. Ensure fresh browser bundle and sample build before test. Fail clearly if port occupied; no termination of unrelated processes. Existing smoke checks .dataflow-graph container; strengthen to assert actual rendered SVG/known node label from MinimalViewer so a blank container cannot pass. Run actual local browser, not DOM mocks. Preserve opt-in E2E for later milestones.
 
 ## Samples
