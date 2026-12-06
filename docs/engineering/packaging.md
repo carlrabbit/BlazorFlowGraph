@@ -7,15 +7,15 @@ Define canonical packaging behavior for BlazorFlowGraph NuGet artifacts.
 ## Canonical Command
 
 ```sh
-./eng/package.sh <version>
+eng/package.ps1 <version>
 ```
 
 The command packs all `IsPackable` .NET projects into `artifacts/nuget`.
 
 ## Validation companions
 
-- `./eng/package-smoke.sh <version>` validates package consumption from local artifacts.
-- `./eng/release-check.sh <version>` executes package and release-readiness checks together.
+- `eng/package-smoke.ps1 <version>` validates package consumption from local artifacts.
+- `eng/release-check.ps1 <version>` executes package and release-readiness checks together.
 
 ## Authority
 

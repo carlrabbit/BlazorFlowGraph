@@ -61,24 +61,15 @@ Public contract references:
 
 - [`docs/TERMINOLOGY.md`](docs/TERMINOLOGY.md)
 - [`docs/GUARDRAILS.md`](docs/GUARDRAILS.md)
-- [`docs/TBPS.md`](docs/TBPS.md)
+- [`docs/PROJECT-GUIDANCE.md`](docs/PROJECT-GUIDANCE.md)
 - [`docs/SPECS.md`](docs/SPECS.md)
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
 - [`docs/DECISIONS.md`](docs/DECISIONS.md)
-- [`docs/WORKFLOWS.md`](docs/WORKFLOWS.md)
 - [`docs/ENGINEERING.md`](docs/ENGINEERING.md)
 
-## Canonical Engineering Commands
+## Contributor engineering
 
-```bash
-./eng/restore.sh
-./eng/build.sh
-./eng/test.sh
-./eng/format.sh
-./eng/check.sh
-./eng/public-docs.sh
-./eng/release-check.sh 0.0.0-local
-```
+Development runs locally on Windows 11 with PowerShell 7, .NET 10, Bun and the local Workbench, established by [M0012](docs/milestones/M0012-windows-local-rebaseline.md). Start with `pwsh -File eng/check.ps1`; see [engineering](docs/ENGINEERING.md) for the command set. There is no hosted CI, and packages are published only through the explicit `eng/publish.ps1`.
 
 ## License
 

@@ -1,8 +1,8 @@
 using BlazorFlowGraph.Diffing;
 using BlazorFlowGraph.Projection;
-using BlazorFlowGraph.Semantics;
 
 var builder = WebApplication.CreateBuilder(args);
+
 builder.WebHost.UseStaticWebAssets();
 
 builder.Services.AddRazorComponents()
@@ -23,6 +23,7 @@ if (!app.Environment.IsDevelopment())
 app.UseAntiforgery();
 
 app.MapStaticAssets();
+
 app.MapRazorComponents<MinimalViewer.Components.App>()
     .AddInteractiveServerRenderMode();
 

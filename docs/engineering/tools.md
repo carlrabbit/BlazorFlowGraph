@@ -6,8 +6,8 @@ This document describes the shared tooling scripts and configuration used across
 
 ## Contents
 
-- `tooling/scripts/validate-samples-registry.sh` — validates deterministic sample registry and port invariants
-- `tooling/scripts/run-samples-all.sh` — validates, builds, and launches all registered samples concurrently
+- `tooling/scripts/validate-samples-registry.ps1` — validates deterministic sample registry and port invariants
+- `eng/samples.ps1` — validates, builds, and launches all registered samples concurrently
 
 ## Authority
 

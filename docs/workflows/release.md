@@ -7,9 +7,9 @@ Define the controlled workflow that validates release readiness and then publish
 # Constraints
 
 - release input must be an explicit version/tag
-- repository release validation must route through `./eng/release-check.sh <version>`
+- repository release validation must route through `eng/release-check.ps1 <version>`
 - publish remains explicitly credential-gated with `NUGET_API_KEY`
-- publishing is never part of default `eng/check.sh`
+- publishing is never part of default `eng/check.ps1`
 
 # Non-Goals
 
@@ -42,9 +42,9 @@ Define the controlled workflow that validates release readiness and then publish
 
 # Validation
 
-- `.github/workflows/nuget-publish.yml` uses `./eng/release-check.sh <version>` before `./eng/publish.sh`
+- `.github/workflows/nuget-publish.yml` uses `eng/release-check.ps1 <version>` before `eng/publish.ps1`
 - publish step is explicitly gated by required credentials
-- release/package flow remains outside default `eng/check.sh`
+- release/package flow remains outside default `eng/check.ps1`
 
 # Authority
 

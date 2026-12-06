@@ -7,10 +7,10 @@ Define engineering-time validation and synchronization rules for the public docu
 ## Canonical Command
 
 ```sh
-./eng/public-docs.sh
+eng/public-docs.ps1
 ```
 
-`eng/public-docs.sh` validates required public documentation files and directories.
+`eng/public-docs.ps1` validates required public documentation files and directories.
 
 ## Required Sources
 

@@ -29,7 +29,7 @@ List completed milestones included in the release.
 
 ## Required Validation
 
-List required release validation (`./eng/release-check.sh <version>` and any additional checks).
+List required release validation (`eng/release-check.ps1 -Version <version>` and any additional checks).
 
 ## Long-Running Checks
 

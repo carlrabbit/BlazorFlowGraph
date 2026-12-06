@@ -24,7 +24,7 @@ tests/TypeScript/         TypeScript test packages
 ## Canonical commands
 
 ```sh
-bun install --frozen-lockfile          # install dependencies (via eng/restore.sh)
+bun install --frozen-lockfile          # install dependencies (via eng/restore.ps1)
 bun run check                          # Biome lint + format check
 bun run format                         # Biome format (write)
 bun run --cwd <package-path> build     # build a single package
@@ -33,11 +33,11 @@ bun run --cwd <package-path> typecheck # typecheck a single package
 ```
 
 The `eng/` scripts orchestrate the full workspace:
-- `./eng/restore.sh` calls `bun install --frozen-lockfile`
-- `./eng/build.sh` calls `bun run --cwd <pkg> build` for each package in topological order
-- `./eng/test.sh` calls `bun run --cwd <pkg> test` for each package
-- `./eng/check.sh` calls `bun run check` (Biome) then `bun run --cwd <pkg> typecheck` for each source package
-- `./eng/format.sh` calls `bun run format`
+- `eng/restore.ps1` calls `bun install --frozen-lockfile`
+- `eng/build.ps1` calls `bun run --cwd <pkg> build` for each package in topological order
+- `eng/test.ps1` calls `bun run --cwd <pkg> test` for each package
+- `eng/check.ps1` calls `bun run check` (Biome) then `bun run --cwd <pkg> typecheck` for each source package
+- `eng/format.ps1` calls `bun run format`
 
 ## Bundler: bun build
 

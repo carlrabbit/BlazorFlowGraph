@@ -15,4 +15,8 @@ public sealed record GraphViewState(
     NodeId? FocusedNodeId = null);
 
 /// <summary>Snapshot of the viewport pan/zoom state.</summary>
-public sealed record ViewportSnapshot(double X, double Y, double Scale);
+public sealed record ViewportSnapshot(
+    double X,
+    double Y,
+    double Scale
+);

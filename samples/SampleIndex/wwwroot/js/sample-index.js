@@ -7,20 +7,10 @@
     return path.startsWith("/") ? path : `/${path}`;
   }
 
+  // Local Windows development maps each sample to its assigned port on the host the index was opened from.
   function createSampleUrl(port, path) {
     const current = new URL(window.location.href);
     const normalizedPath = normalizePath(path);
-
-    if (current.hostname === "localhost" || current.hostname === "127.0.0.1") {
-      return `${current.protocol}//${current.hostname}:${port}${normalizedPath}`;
-    }
-
-    // Handles forwarded host forms like app-5100.github.dev and repo-5100-preview.github.dev.
-    const replacedHost = current.hostname.replace(/(^|-)\d+(?=-|\.|$)/, `$1${port}`);
-    if (replacedHost !== current.hostname) {
-      return `${current.protocol}//${replacedHost}${normalizedPath}`;
-    }
-
     return `${current.protocol}//${current.hostname}:${port}${normalizedPath}`;
   }
 

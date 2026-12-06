@@ -7,25 +7,25 @@ Define the non-publishing release validation gate for BlazorFlowGraph.
 ## Canonical Command
 
 ```sh
-./eng/release-check.sh <version>
+eng/release-check.ps1 <version>
 ```
 
 ## Required release-check sequence
 
-`./eng/release-check.sh <version>` runs, in order:
+`eng/release-check.ps1 <version>` runs, in order:
 
-1. `./eng/check.sh`
-2. release build (`./eng/build.sh`)
-3. `./eng/package.sh <version>`
-4. `./eng/package-smoke.sh <version>`
-5. `./eng/samples.sh --dry-run`
-6. `./eng/public-api.sh`
-7. `./eng/public-docs.sh`
+1. `eng/check.ps1`
+2. release build (`eng/build.ps1`)
+3. `eng/package.ps1 <version>`
+4. `eng/package-smoke.ps1 <version>`
+5. `eng/samples.ps1 --dry-run`
+6. `eng/public-api.ps1`
+7. `eng/public-docs.ps1`
 
 ## Notes
 
 - Release check never publishes packages.
-- Publish remains explicit via `./eng/publish.sh` in release workflow.
+- Publication is a separate explicit operation (`eng/publish.ps1`) run by the operator after release-check on the same commit and version. Preparation (`eng/prepare-release.ps1`) is read-only with respect to tags and remotes.
 
 ## Authority
 

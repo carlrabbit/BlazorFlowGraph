@@ -7,13 +7,13 @@ Define canonical engineering command routing for repository samples.
 ## Canonical Command
 
 ```sh
-./eng/samples.sh
+eng/samples.ps1
 ```
 
-For release-readiness validation, `./eng/release-check.sh <version>` runs sample validation through:
+For release-readiness validation, `eng/release-check.ps1 <version>` runs sample validation through:
 
 ```sh
-./eng/samples.sh --dry-run
+eng/samples.ps1 --dry-run
 ```
 
 ## Authority

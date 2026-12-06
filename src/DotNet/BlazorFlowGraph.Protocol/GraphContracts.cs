@@ -17,14 +17,16 @@ public sealed record GraphNode(
     NodeId Id,
     string Label,
     string Kind,
-    IReadOnlyDictionary<string, object>? Metadata = null);
+    IReadOnlyDictionary<string, object>? Metadata = null
+);
 
 /// <summary>A directed edge between two nodes.</summary>
 public sealed record GraphEdge(
     EdgeId Id,
     NodeId SourceId,
     NodeId TargetId,
-    string? Label = null);
+    string? Label = null
+);
 
 /// <summary>Unique identifier for a graph group.</summary>
 public readonly record struct GroupId(string Value)
@@ -38,7 +40,8 @@ public sealed record GraphGroup(
     string Label,
     string Kind,
     IReadOnlyList<NodeId> ChildNodeIds,
-    IReadOnlyDictionary<string, object>? Metadata = null);
+    IReadOnlyDictionary<string, object>? Metadata = null
+);
 
 /// <summary>A complete snapshot of the graph at a given version.</summary>
 public sealed record GraphSnapshot(
@@ -46,7 +49,8 @@ public sealed record GraphSnapshot(
     IReadOnlyList<GraphNode> Nodes,
     IReadOnlyList<GraphEdge> Edges,
     IReadOnlyList<GraphGroup>? Groups = null,
-    int ProtocolVersion = 1);
+    int ProtocolVersion = 1
+);
 
 /// <summary>The type of a diff operation.</summary>
 public enum DiffOperationType
@@ -72,16 +76,31 @@ public sealed record GraphDiff(
     int ToVersion,
     IReadOnlyList<NodeDiffOperation> NodeOperations,
     IReadOnlyList<EdgeDiffOperation> EdgeOperations,
-    IReadOnlyList<GroupDiffOperation>? GroupOperations = null)
+    IReadOnlyList<GroupDiffOperation>? GroupOperations = null
+)
 {
-    public GraphDiff(int FromVersion, int ToVersion, IReadOnlyList<NodeDiffOperation> NodeOperations, IReadOnlyList<EdgeDiffOperation> EdgeOperations, IReadOnlyList<GroupDiffOperation>? GroupOperations = null)
+    public GraphDiff(
+        int FromVersion,
+        int ToVersion,
+        IReadOnlyList<NodeDiffOperation> NodeOperations,
+        IReadOnlyList<EdgeDiffOperation> EdgeOperations,
+        IReadOnlyList<GroupDiffOperation>? GroupOperations = null
+    )
         : this(1, FromVersion, ToVersion, NodeOperations, EdgeOperations, GroupOperations)
     {
     }
 }
 
 /// <summary>A semantic overlay on a node.</summary>
-public sealed record NodeOverlay(NodeId NodeId, string Kind, IReadOnlyDictionary<string, object>? Data = null);
+public sealed record NodeOverlay(
+    NodeId NodeId,
+    string Kind,
+    IReadOnlyDictionary<string, object>? Data = null
+);
 
 /// <summary>A semantic overlay on an edge.</summary>
-public sealed record EdgeOverlay(EdgeId EdgeId, string Kind, IReadOnlyDictionary<string, object>? Data = null);
+public sealed record EdgeOverlay(
+    EdgeId EdgeId,
+    string Kind,
+    IReadOnlyDictionary<string, object>? Data = null
+);

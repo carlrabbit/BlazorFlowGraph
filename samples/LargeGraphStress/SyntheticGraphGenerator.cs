@@ -21,45 +21,57 @@ public static class SyntheticGraphGenerator
         int nodes,
         double edgeDensity = 0.1,
         int version = 0,
-        int? seed = null)
+        int? seed = null
+    )
     {
         nodes = Math.Max(nodes, 0);
         edgeDensity = Math.Clamp(edgeDensity, 0d, 1d);
 
         if (nodes == 0)
+        {
             return new GraphSnapshot(version, [], []);
+        }
 
         var random = seed.HasValue ? new Random(seed.Value) : new Random();
         string[] kinds = ["default", "service", "datastore", "gateway", "queue"];
 
         var nodeList = Enumerable.Range(0, nodes)
-            .Select(i => new GraphNode(
-                new NodeId($"node-{i}"),
-                $"Node {i}",
-                kinds[i % kinds.Length]))
+            .Select(
+                i => new GraphNode(
+                    new NodeId($"node-{i}"),
+                    $"Node {i}",
+                    kinds[i % kinds.Length]
+                )
+            )
             .ToList();
 
-        var edgeList = new List<GraphEdge>();
+        List<GraphEdge> edgeList = new();
         var maxEdges = (long)nodes * (nodes - 1);
         var targetEdges = (int)(maxEdges * edgeDensity);
 
-        var seen = new HashSet<(int, int)>();
-        var attempts = 0;
+        HashSet<(int, int)> seen = new();
+        int attempts = 0;
         var maxAttempts = targetEdges * 10;
 
         while (edgeList.Count < targetEdges && attempts < maxAttempts)
         {
             attempts++;
+
             var src = random.Next(nodes);
             var tgt = random.Next(nodes);
 
             if (src == tgt || !seen.Add((src, tgt)))
+            {
                 continue;
+            }
 
-            edgeList.Add(new GraphEdge(
-                new EdgeId($"edge-{src}-{tgt}"),
-                new NodeId($"node-{src}"),
-                new NodeId($"node-{tgt}")));
+            edgeList.Add(
+                new GraphEdge(
+                    new EdgeId($"edge-{src}-{tgt}"),
+                    new NodeId($"node-{src}"),
+                    new NodeId($"node-{tgt}")
+                )
+            );
         }
 
         return new GraphSnapshot(version, nodeList, edgeList);

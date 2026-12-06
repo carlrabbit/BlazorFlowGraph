@@ -7,7 +7,10 @@ namespace BlazorFlowGraph.Semantics;
 public sealed class SemanticNodeAttribute : Attribute
 {
     /// <summary>Optional display label override.</summary>
-    public string? Label { get; init; }
+    public string? Label
+    {
+        get; init;
+    }
 
     /// <summary>The semantic kind of this node.</summary>
     public string Kind { get; init; } = "default";
@@ -20,7 +23,10 @@ public sealed class SemanticNodeAttribute : Attribute
 public sealed class SemanticEdgeAttribute : Attribute
 {
     /// <summary>Optional edge label.</summary>
-    public string? Label { get; init; }
+    public string? Label
+    {
+        get; init;
+    }
 }
 
 /// <summary>
@@ -30,7 +36,10 @@ public sealed class SemanticEdgeAttribute : Attribute
 public sealed class SemanticGroupAttribute : Attribute
 {
     /// <summary>Optional display label override.</summary>
-    public string? Label { get; init; }
+    public string? Label
+    {
+        get; init;
+    }
 
     /// <summary>The semantic kind of this group.</summary>
     public string Kind { get; init; } = "default";

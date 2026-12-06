@@ -1,7 +1,7 @@
+using BlazorFlowGraph.Protocol;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;
 using Microsoft.JSInterop;
-using BlazorFlowGraph.Protocol;
 
 namespace BlazorFlowGraph.Blazor;
 
@@ -17,7 +17,10 @@ public sealed partial class DataflowGraph : ComponentBase, IAsyncDisposable
     private IJSRuntime JS { get; set; } = default!;
 
     [Parameter]
-    public GraphSnapshot? Snapshot { get; set; }
+    public GraphSnapshot? Snapshot
+    {
+        get; set;
+    }
 
     [Parameter]
     public int Width { get; set; } = 800;
@@ -29,22 +32,40 @@ public sealed partial class DataflowGraph : ComponentBase, IAsyncDisposable
     public string ContainerCssClass { get; set; } = string.Empty;
 
     [Parameter]
-    public EventCallback<GraphInspectionPayload> OnInspection { get; set; }
+    public EventCallback<GraphInspectionPayload> OnInspection
+    {
+        get; set;
+    }
 
     [Parameter]
-    public EventCallback<GraphInspectionPayload> OnNodeInspected { get; set; }
+    public EventCallback<GraphInspectionPayload> OnNodeInspected
+    {
+        get; set;
+    }
 
     [Parameter]
-    public EventCallback<GraphInspectionPayload> OnEdgeInspected { get; set; }
+    public EventCallback<GraphInspectionPayload> OnEdgeInspected
+    {
+        get; set;
+    }
 
     [Parameter]
-    public EventCallback<GraphInspectionPayload> OnGroupInspected { get; set; }
+    public EventCallback<GraphInspectionPayload> OnGroupInspected
+    {
+        get; set;
+    }
 
     [Parameter]
-    public EventCallback<GraphInspectionPayload> OnSelectionInspected { get; set; }
+    public EventCallback<GraphInspectionPayload> OnSelectionInspected
+    {
+        get; set;
+    }
 
     [Parameter]
-    public EventCallback<GraphInspectionPayload> OnOverlayInspected { get; set; }
+    public EventCallback<GraphInspectionPayload> OnOverlayInspected
+    {
+        get; set;
+    }
 
     [Parameter]
     public string LayoutStrategy { get; set; } = "Grid";
@@ -53,6 +74,7 @@ public sealed partial class DataflowGraph : ComponentBase, IAsyncDisposable
     public string LayoutDirection { get; set; } = "LeftToRight";
 
     private string ContainerId { get; } = $"dfg-{Guid.NewGuid():N}";
+
     private bool _initialized;
     private int? _lastSnapshotVersion;
     private DotNetObjectReference<DataflowGraph>? _inspectionTargetRef;
@@ -71,6 +93,7 @@ public sealed partial class DataflowGraph : ComponentBase, IAsyncDisposable
         if (firstRender)
         {
             _inspectionTargetRef ??= DotNetObjectReference.Create(this);
+
             await JS.InvokeVoidAsync(
                 "DataflowVisualizer.mount",
                 new
@@ -82,11 +105,15 @@ public sealed partial class DataflowGraph : ComponentBase, IAsyncDisposable
                     layoutDirection = LayoutDirection,
                     inspectionTarget = _inspectionTargetRef,
                     inspectionMethodName = nameof(HandleInspection),
-                });
+                }
+            );
+
             _initialized = true;
         }
 
-        if (_initialized && Snapshot is not null && Snapshot.Version != _lastSnapshotVersion)
+        if (_initialized
+            && Snapshot is not null
+            && Snapshot.Version != _lastSnapshotVersion)
         {
             _lastSnapshotVersion = Snapshot.Version;
             await SendSnapshotAsync(Snapshot);
@@ -100,28 +127,34 @@ public sealed partial class DataflowGraph : ComponentBase, IAsyncDisposable
         var jsSnapshot = new
         {
             version = snapshot.Version,
-            nodes = snapshot.Nodes.Select(n => new
-            {
-                id = n.Id.Value,
-                label = n.Label,
-                kind = n.Kind,
-                metadata = n.Metadata,
-            }).ToArray(),
-            edges = snapshot.Edges.Select(e => new
-            {
-                id = e.Id.Value,
-                sourceId = e.SourceId.Value,
-                targetId = e.TargetId.Value,
-                label = e.Label,
-            }).ToArray(),
-            groups = snapshot.Groups?.Select(g => new
-            {
-                id = g.Id.Value,
-                label = g.Label,
-                kind = g.Kind,
-                childNodeIds = g.ChildNodeIds.Select(child => child.Value).ToArray(),
-                metadata = g.Metadata,
-            }).ToArray(),
+            nodes = snapshot.Nodes.Select(
+                n => new
+                {
+                    id = n.Id.Value,
+                    label = n.Label,
+                    kind = n.Kind,
+                    metadata = n.Metadata,
+                }
+            ).ToArray(),
+            edges = snapshot.Edges.Select(
+                e => new
+                {
+                    id = e.Id.Value,
+                    sourceId = e.SourceId.Value,
+                    targetId = e.TargetId.Value,
+                    label = e.Label,
+                }
+            ).ToArray(),
+            groups = snapshot.Groups?.Select(
+                g => new
+                {
+                    id = g.Id.Value,
+                    label = g.Label,
+                    kind = g.Kind,
+                    childNodeIds = g.ChildNodeIds.Select(child => child.Value).ToArray(),
+                    metadata = g.Metadata,
+                }
+            ).ToArray(),
         };
 
         await JS.InvokeVoidAsync("DataflowVisualizer.receiveSnapshot", jsSnapshot);
@@ -165,9 +198,10 @@ public sealed partial class DataflowGraph : ComponentBase, IAsyncDisposable
             }
             catch (JSDisconnectedException)
             {
-                // Circuit may already be disconnected during disposal — ignore.
+            // Circuit may already be disconnected during disposal — ignore.
             }
         }
+
         _inspectionTargetRef?.Dispose();
         _inspectionTargetRef = null;
     }
