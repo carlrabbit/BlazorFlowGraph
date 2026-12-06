@@ -23,6 +23,7 @@ Set-Location -LiteralPath $RepositoryRoot
 Import-Module (Join-Path $RepositoryRoot 'tooling/scripts/SampleRegistry.psm1') -Force
 
 Require-Command dotnet
+Require-Command bun
 
 $stateDirectory = Join-Path $RepositoryRoot 'artifacts/samples'
 $stateFile = Join-Path $stateDirectory 'state.json'
@@ -30,7 +31,7 @@ $logDirectory = Join-Path $stateDirectory 'logs'
 $registryPath = Join-Path $RepositoryRoot 'samples/SAMPLES.json'
 $indexPort = 5100
 $readinessTimeoutSeconds = 90
-$identityToleranceTicks = [int64]20000000 # two seconds, for Process.StartTime precision
+$terminationTimeoutSeconds = 15
 
 function Write-Launcher {
     param([string]$Message, [string]$Color = 'White')
@@ -67,7 +68,7 @@ function Test-PortAvailable {
 }
 
 function Get-OwnedProcess {
-    # Returns the live process only when its PID and recorded start time both still match.
+    # Returns the live process only when its PID and exact recorded start time (ticks) both still match.
     param([Parameter(Mandatory)][object]$Record)
     $process = Get-Process -Id ([int]$Record.pid) -ErrorAction SilentlyContinue
     if (-not $process) { return $null }
@@ -77,14 +78,27 @@ function Get-OwnedProcess {
     catch {
         return $null
     }
-    if ([math]::Abs($startTicks - [int64]$Record.startTicks) -gt $identityToleranceTicks) { return $null }
+    if ($startTicks -ne [int64]$Record.startTicks) { return $null }
     return $process
 }
 
-function Stop-ProcessTree {
-    # Stops one tracked process and its descendants. taskkill /T is scoped to this PID's tree only.
-    param([Parameter(Mandatory)][int]$ProcessId)
+function Stop-OwnedProcessTree {
+    # Stops one recorded process and its descendants, then confirms by exact identity that it is gone.
+    # taskkill /T is scoped to this PID's tree only. Returns $true only when termination is confirmed.
+    param([Parameter(Mandatory)][int]$ProcessId, [Parameter(Mandatory)][int64]$StartTicks)
+    $identity = [pscustomobject]@{ pid = $ProcessId; startTicks = $StartTicks }
+    if (-not (Get-OwnedProcess -Record $identity)) { return $true }
     & taskkill.exe /PID $ProcessId /T /F 2>&1 | Out-Null
+    $taskkillCode = $LASTEXITCODE
+    $deadline = (Get-Date).AddSeconds($terminationTimeoutSeconds)
+    while ((Get-OwnedProcess -Record $identity) -and (Get-Date) -lt $deadline) {
+        Start-Sleep -Milliseconds 200
+    }
+    if (Get-OwnedProcess -Record $identity) {
+        Write-Launcher "taskkill exited $taskkillCode but pid $ProcessId is still running." 'Red'
+        return $false
+    }
+    return $true
 }
 
 function Read-LauncherState {
@@ -123,24 +137,41 @@ function Wait-SampleReady {
 }
 
 function Start-SampleHost {
+    # Returns the launched process with its exact start ticks captured immediately after launch.
     param([Parameter(Mandatory)][object]$Sample, [Parameter(Mandatory)][string]$Url, [Parameter(Mandatory)][string]$LogPath)
     $project = Join-Path $RepositoryRoot $Sample.projectPath
     $errorPath = [IO.Path]::ChangeExtension($LogPath, '.err.log')
-    $process = Start-Process -FilePath (Get-Command dotnet -CommandType Application).Source -ArgumentList @(
-        'run', '--project', $project, '--no-launch-profile', '--no-build', '--configuration', 'Release',
-        '--', '--urls', $Url) `
+    # Start-Process joins an argument array without quoting, so the repository path is quoted explicitly.
+    $argumentLine = 'run --project "{0}" --no-launch-profile --no-build --configuration Release -- --urls {1}' -f $project, $Url
+    $process = Start-Process -FilePath (Get-Command dotnet -CommandType Application).Source -ArgumentList $argumentLine `
         -WorkingDirectory $RepositoryRoot -WindowStyle Hidden -PassThru `
         -RedirectStandardOutput $LogPath -RedirectStandardError $errorPath
-    return $process
+    try {
+        $startTicks = $process.StartTime.ToUniversalTime().Ticks
+    }
+    catch {
+        & taskkill.exe /PID $process.Id /T /F 2>&1 | Out-Null
+        throw "Could not capture the start identity of $($Sample.name) (pid $($process.Id)); the process was stopped."
+    }
+    return [pscustomobject]@{ Process = $process; StartTicks = $startTicks }
 }
 
 function Stop-StartedHosts {
+    # Stops every host launched by this run. Returns the records whose termination could not be confirmed.
     param([object[]]$Hosts)
+    $unconfirmed = @()
     foreach ($hostRecord in $Hosts) {
-        if ($hostRecord.Process -and -not $hostRecord.Process.HasExited) {
-            Stop-ProcessTree -ProcessId $hostRecord.Process.Id
+        if (-not (Stop-OwnedProcessTree -ProcessId ([int]$hostRecord.Process.Id) -StartTicks ([int64]$hostRecord.StartTicks))) {
+            $unconfirmed += $hostRecord
         }
     }
+    return , $unconfirmed
+}
+
+function Save-LauncherState {
+    param([Parameter(Mandatory)][object]$State)
+    New-Item -ItemType Directory -Path $stateDirectory -Force | Out-Null
+    $State | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $stateFile -Encoding UTF8
 }
 
 # ---------------------------------------------------------------------------------------------- validation
@@ -165,15 +196,24 @@ if ($Stop) {
         Write-Host 'No detached sample state found. Nothing to stop.'
         exit 0
     }
+    $retained = @()
     foreach ($record in @($state.entries)) {
-        $process = Get-OwnedProcess -Record $record
-        if ($process) {
-            Stop-ProcessTree -ProcessId $process.Id
+        if (-not (Get-OwnedProcess -Record $record)) {
+            Write-Launcher "$($record.name) was not running (pid $($record.pid) no longer owned); nothing stopped." 'DarkYellow'
+            continue
+        }
+        if (Stop-OwnedProcessTree -ProcessId ([int]$record.pid) -StartTicks ([int64]$record.startTicks)) {
             Write-Launcher "Stopped $($record.name) (pid $($record.pid))." 'Yellow'
         }
         else {
-            Write-Launcher "$($record.name) was not running (pid $($record.pid) no longer owned); nothing stopped." 'DarkYellow'
+            Write-Launcher "Could not confirm that $($record.name) (pid $($record.pid)) stopped; its ownership record is kept." 'Red'
+            $retained += $record
         }
+    }
+    if ($retained.Count -gt 0) {
+        $state.entries = $retained
+        Save-LauncherState -State $state
+        throw "Detached sample termination is incomplete: $($retained.Count) owned process(es) still running. State retained at $stateFile; rerun eng/samples.ps1 -Stop."
     }
     Remove-Item -LiteralPath $stateFile -Force
     Write-Launcher 'Detached sample state cleared.' 'Green'
@@ -190,11 +230,19 @@ $indexUrl = Get-SampleUrl -Port $indexPort -BindHost $BindHost -Path '/'
 
 if ($DryRun) {
     Write-Host 'Dry run: registry validated. No restore, build, process start, stop or port check is performed.' -ForegroundColor Yellow
+    Write-Host 'Planned sequence (actual order):'
+    Write-Host '[dry-run] 1. eng/restore.ps1: dotnet restore BlazorFlowGraph.slnx, then bun install --frozen-lockfile'
+    Write-Host '[dry-run] 2. eng/build.ps1: TypeScript builds, packaged browser bundle, dotnet build BlazorFlowGraph.slnx --no-restore'
+    Write-Host '[dry-run] 3. per registered sample, restore then build (samples are outside the solution):'
     foreach ($sample in $samples) {
         $project = $sample.projectPath
-        Write-Host "[dry-run] dotnet restore $project"
-        Write-Host "[dry-run] dotnet build $project --no-restore --configuration Release"
-        Write-Host "[dry-run] dotnet run --project $project --no-launch-profile --no-build --configuration Release -- --urls $($urls[$sample.id])"
+        Write-Host "[dry-run]    dotnet restore $project"
+        Write-Host "[dry-run]    dotnet build $project --no-restore --configuration Release"
+    }
+    Write-Host '[dry-run] 4. launch each sample with --no-build, then require HTTP 200 from each sample and the index:'
+    foreach ($sample in $samples) {
+        $project = $sample.projectPath
+        Write-Host "[dry-run]    dotnet run --project $project --no-launch-profile --no-build --configuration Release -- --urls $($urls[$sample.id])"
         Write-Host "  $($sample.name) => $($urls[$sample.id])"
     }
     Write-Host "Sample index URL: $indexUrl"
@@ -235,6 +283,9 @@ foreach ($sample in $samples) {
 
 New-Item -ItemType Directory -Path $logDirectory -Force | Out-Null
 
+Write-Step 'Restoring root .NET and Bun dependencies'
+& (Join-Path $PSScriptRoot 'restore.ps1')
+
 Write-Step 'Refreshing packaged browser bundle and building the solution'
 & (Join-Path $PSScriptRoot 'build.ps1')
 
@@ -249,8 +300,9 @@ try {
     foreach ($sample in $samples) {
         $url = $urls[$sample.id]
         $logPath = Join-Path $logDirectory "$($sample.id).out.log"
-        $process = Start-SampleHost -Sample $sample -Url $url -LogPath $logPath
-        $hostRecords += [pscustomobject]@{ Name = $sample.name; Id = $sample.id; Url = $url; Process = $process; LogPath = $logPath }
+        $launched = Start-SampleHost -Sample $sample -Url $url -LogPath $logPath
+        $process = $launched.Process
+        $hostRecords += [pscustomobject]@{ Name = $sample.name; Id = $sample.id; Url = $url; Process = $process; StartTicks = $launched.StartTicks; LogPath = $logPath }
         Write-Launcher "- $($sample.name) => $url (pid $($process.Id), log $logPath)"
     }
 
@@ -265,7 +317,10 @@ try {
     Write-Launcher "Sample index URL: $indexUrl" 'Green'
 }
 catch {
-    Stop-StartedHosts -Hosts $hostRecords
+    $unconfirmed = Stop-StartedHosts -Hosts $hostRecords
+    if ($unconfirmed.Count -gt 0) {
+        throw "$($_.Exception.Message) Termination could not be confirmed for: $(($unconfirmed | ForEach-Object { "$($_.Name) (pid $($_.Process.Id))" }) -join ', ')."
+    }
     throw
 }
 
@@ -280,12 +335,23 @@ if ($Detach) {
                     name       = $_.Name
                     url        = $_.Url
                     pid        = $_.Process.Id
-                    startTicks = $_.Process.StartTime.ToUniversalTime().Ticks
+                    startTicks = $_.StartTicks
                     log        = $_.LogPath
                 }
             })
     }
-    $state | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $stateFile -Encoding UTF8
+    try {
+        Save-LauncherState -State $state
+    }
+    catch {
+        $saveError = $_.Exception.Message
+        # Without a durable record the processes cannot be stopped later, so the launched set is torn down now.
+        $unconfirmed = Stop-StartedHosts -Hosts $hostRecords
+        if ($unconfirmed.Count -gt 0) {
+            throw "Could not write detached sample state ($saveError). Termination could not be confirmed for: $(($unconfirmed | ForEach-Object { "$($_.Name) (pid $($_.Process.Id))" }) -join ', ')."
+        }
+        throw "Could not write detached sample state to $stateFile ($saveError). The launched samples were stopped."
+    }
     Write-Launcher "Detached sample processes are running. State: $stateFile" 'Green'
     exit 0
 }
@@ -304,5 +370,8 @@ try {
 }
 finally {
     Write-Launcher 'Stopping sample processes started by this run.' 'Yellow'
-    Stop-StartedHosts -Hosts $hostRecords
+    $unconfirmed = Stop-StartedHosts -Hosts $hostRecords
+    if ($unconfirmed.Count -gt 0) {
+        Write-Launcher "Termination could not be confirmed for: $(($unconfirmed | ForEach-Object { "$($_.Name) (pid $($_.Process.Id))" }) -join ', ')." 'Red'
+    }
 }

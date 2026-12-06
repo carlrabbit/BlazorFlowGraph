@@ -131,3 +131,54 @@ These gaps are agent tracing failures, not limitations of AgenTrace. Tracing eng
 - Release qualification passes locally only; no public release is qualified, and no publish or tag was run.
 
 **Deferred.** Publication, tag creation, and actual release qualification for a future release candidate.
+
+## Correction (baseline `70137e6`)
+
+Scope: publication version safety (AC-05), sample process ownership (AC-03), restore prerequisites for the sample and browser commands (AC-01, AC-03, AC-04), and the durable AgentTrace clarification (AC-02). Earlier evidence above is preserved. Trace session `M0012`, actor `correction`. Workbench deployment pinned to `f2c7991f9b186f2ae644c706e9f6f613b7e77424-20261205T100816Z-c568bd93`; `agenttrace` and `dotnet-autoformat` / `dotnet-hygiene` report the same deployment identity.
+
+**Publication (`eng/publish.ps1`).**
+- Default release tag is `v` plus the original four-segment version (`1.2.3.0` gives `v1.2.3.0`), not the normalized package version.
+- An explicit `-Tag` must equal `v<Version>` exactly; a mismatch fails before any other work.
+- The ID and version of all five selected artifacts are read from their nuspecs and checked before any push. `Read-NupkgIdentity` in `eng/common.ps1` provides the check.
+- Eleven disposable-fixture cases (`scratchpad\publish-fixtures`): matching and mismatching tags, trailing-zero normalization, a missing artifact, a wrong package ID, and an unnormalized metadata version. The no-key real runs stopped before any push. Nothing was published and no tag was created.
+
+**Sample lifecycle (`eng/samples.ps1`).**
+- Ownership is exact: PID plus the recorded start ticks. The two-second tolerance is removed.
+- Termination is confirmed by exact identity. `-Stop` clears state only when every owned process is confirmed gone; otherwise it keeps the records and fails.
+- A failed detached-state write stops the launched processes and fails the command. Start identity is captured immediately after each launch.
+- The repository path is quoted explicitly for `dotnet run`, so paths with spaces work.
+- `eng/restore.ps1` runs before `eng/build.ps1`. The dry run prints the actual sequence and performs no restore, build or launch.
+
+**Restore prerequisites (`eng/samples.ps1`, `eng/e2e.ps1`).** Both call `eng/restore.ps1` before `eng/build.ps1`, keeping the restore-before-build contract.
+
+**Workbench contract.** `docs/engineering/workbench.md` and `.guide/extensions/dotnet-ai-workbench/EXTENSION.md` now state that the agent operates AgentTrace directly, traces engineering command invocations (not their internal steps), that engineering tooling works without AgentTrace, that no repository-owned tracing wrappers exist, and that local traces stay ignored by Git. The upstream Workbench repository and the pinned guide snapshot are unchanged.
+
+**Focused verification (disposable checkouts, tracked files only, paths containing spaces, no `bin`, `obj` or `node_modules`).**
+
+| Check | Result |
+|---|---|
+| Publication fixtures (11 cases) | All behaved as specified (see above) |
+| `eng/samples.ps1 -DryRun` (unrestored checkout) | Exit 0; no restore, build or output created |
+| `eng/samples.ps1 -Detach` (unrestored checkout) | Exit 0; all seven samples and the index return HTTP 200 |
+| `eng/samples.ps1 -Detach` repeated | No-op, exit 0 |
+| `eng/samples.ps1 -Stop` with one recorded start time off by one tick | Six owned processes stopped and confirmed; the mismatched one was left running and reported as not owned, as designed. Its PID was then stopped manually as test cleanup |
+| `eng/samples.ps1 -Detach` with the state path blocked by a directory | Exit 1 with the state-write error; all sample ports released; blocker removed |
+| `eng/e2e.ps1` from a fresh unrestored checkout, first attempt | Failed before any test ran: the shell still held the pre-correction PATH (8,923 characters), which exceeds the `cmd.exe` limit. The failure is recorded as an environment failure, not a code result |
+| `eng/e2e.ps1` from a fresh unrestored checkout, retry in a process with the registry PATH (1,400 characters) | Exit 0; restore ran first; 1 test passed (8.0s) |
+| Parse check of `eng/publish.ps1`, `eng/samples.ps1`, `eng/e2e.ps1`, `eng/common.ps1` | All parse |
+
+**Not exercised.** A real `taskkill` failure (the termination-failure branch) was not induced. The foreground mode was not re-run after these edits; its previous evidence stands. `eng/check.ps1` and the full migration were not rerun, as the correction did not require them.
+
+**Formatting.** Autoformat and Biome: not applicable. The correction changed PowerShell and Markdown only, with no C# or TypeScript changes. Autoformat was not initialized or normalized again. The accepted LargeGraphStress using-directive repair remains in place, and the underlying Autoformat defect remains out of scope.
+
+**AgentTrace coverage for the correction session.**
+- Recorded: every engineering command invocation, every fixture and publication case, the disposable checkout copies, the taskkill cleanup, and both E2E runs. Each has an exact start and end, with the real exit code.
+- Failure marked: the first fixture generation ran before its start record was accepted, because the command omitted `--repo`. This is marked as a gap in the trace.
+- Paired across calls: the state-write failure launch was started in one call and run in a later call. The start and end are paired by identical text, so the recorded duration spans both calls.
+- Not recorded as commands: inline inspections (port probes, the process PATH refresh, creating the blocking directory, log reads, `git status`). Their effects are described above.
+- Historical gaps: the original session gaps remain as recorded above. They are accepted as agent execution failures, have not been reconstructed, and are not repeated here.
+
+**Residual limitations.**
+- Autoformat may strip the restored using again; the samples remain outside `eng/check.ps1`.
+- Release qualification and publication remain deferred. Nothing was published or tagged.
+- Any shell started before the PATH correction must be restarted to inherit the corrected user environment.

@@ -82,6 +82,27 @@ function Get-VersionProperties {
     }
 }
 
+function Read-NupkgIdentity {
+    # Returns the id and version declared in a package's single root-level nuspec. Throws when the archive is
+    # unreadable or does not contain exactly one root nuspec.
+    param([Parameter(Mandatory)][string]$Path)
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $zip = [System.IO.Compression.ZipFile]::OpenRead($Path)
+    try {
+        $nuspecEntries = @($zip.Entries | Where-Object { $_.FullName -like '*.nuspec' -and $_.FullName -notmatch '/' })
+        if ($nuspecEntries.Count -ne 1) {
+            throw "Package $(Split-Path -Leaf $Path) must contain exactly one root nuspec (found $($nuspecEntries.Count))."
+        }
+        $reader = New-Object System.IO.StreamReader($nuspecEntries[0].Open())
+        try { [xml]$xml = $reader.ReadToEnd() }
+        finally { $reader.Dispose() }
+    }
+    finally {
+        $zip.Dispose()
+    }
+    return [pscustomobject]@{ Id = [string]$xml.package.metadata.id; Version = [string]$xml.package.metadata.version }
+}
+
 function Get-SourceProjects {
     # Deterministic list of project files under src/DotNet (relative paths with forward slashes).
     Get-ChildItem -LiteralPath (Join-Path $RepositoryRoot 'src/DotNet') -Filter '*.csproj' -Recurse -File |

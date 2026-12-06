@@ -16,7 +16,13 @@ Set-Location -LiteralPath $RepositoryRoot
 Require-Command dotnet
 
 $properties = Get-VersionProperties -Version $Version -Tag $Tag
-$releaseTag = if ($Tag) { $Tag } else { "v$($properties.PackageVersion)" }
+# The release tag follows the original release version (four-segment convention, for example v1.2.3.0), never the
+# normalized NuGet package version (1.2.3). An explicit tag must agree with the requested version exactly.
+$expectedTag = "v$Version"
+if ($Tag -and $Tag -cne $expectedTag) {
+    throw "Release tag '$Tag' does not agree with requested version '$Version' (expected '$expectedTag')."
+}
+$releaseTag = $expectedTag
 $candidateDirectory = Join-Path $RepositoryRoot 'artifacts/nuget'
 $packageIds = @(
     'BlazorFlowGraph.Blazor',
@@ -26,6 +32,7 @@ $packageIds = @(
     'BlazorFlowGraph.Diffing'
 )
 
+Write-Host "Release tag for version $Version is $expectedTag (package version $($properties.PackageVersion))." -ForegroundColor DarkGray
 Write-Step "Selecting candidate packages for version $($properties.PackageVersion)"
 $selected = @()
 foreach ($packageId in $packageIds) {
@@ -34,6 +41,15 @@ foreach ($packageId in $packageIds) {
         throw "Missing candidate artifact: $path. Run eng/package.ps1 -Version $Version first."
     }
     $selected += $path
+}
+
+# Every selected artifact must declare its own package ID and the expected package version before any push.
+Write-Step "Validating identity of $($selected.Count) selected artifact(s)"
+foreach ($index in 0..($packageIds.Count - 1)) {
+    $identity = Read-NupkgIdentity -Path $selected[$index]
+    if ($identity.Id -cne $packageIds[$index] -or $identity.Version -cne $properties.PackageVersion) {
+        throw "Candidate identity mismatch in $(Split-Path -Leaf $selected[$index]): id '$($identity.Id)' version '$($identity.Version)'; expected id '$($packageIds[$index])' version '$($properties.PackageVersion)'."
+    }
 }
 
 if (-not $DryRun) {

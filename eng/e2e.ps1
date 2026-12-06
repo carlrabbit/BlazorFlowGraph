@@ -1,5 +1,6 @@
 # Real-browser integration check: Chromium (via the existing Playwright package) against MinimalViewer on port 5101.
-# Explicitly separate from fast checks. Builds a fresh browser bundle and the sample first.
+# Explicitly separate from fast checks. Restores root .NET and Bun dependencies, then builds a fresh browser bundle
+# and the sample.
 # Playwright's webServer owns the sample process; a pre-existing listener on the port is a clear failure.
 [CmdletBinding()]
 param()
@@ -13,6 +14,9 @@ Require-Command bun
 $e2eDirectory = Join-Path $RepositoryRoot 'tests/E2E'
 $port = 5101
 $bindAddress = '127.0.0.1'
+
+Write-Step 'Restoring root .NET and Bun dependencies'
+& (Join-Path $PSScriptRoot 'restore.ps1')
 
 Write-Step 'Fresh browser bundle and solution build'
 & (Join-Path $PSScriptRoot 'build.ps1')
