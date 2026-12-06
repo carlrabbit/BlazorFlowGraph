@@ -1,7 +1,7 @@
 # M0012 — Windows-local development migration
 
 **ID:** M0012
-**State:** ready
+**State:** done
 **Type:** migration
 
 ## Goal
@@ -69,7 +69,7 @@ Planner-defined target behavior above and referenced target contracts are bindin
 | Machine | 701 / 17 | 701 / 17 (unchanged) |
 | Fresh logon-style environment (expanded machine + user) | n/a | 1,400 |
 
-Verified in a fresh `cmd.exe`: `hostname` and `dotnet` resolve; `agenttrace`, `dotnet-autoformat` and `dotnet-hygiene` resolve from `C:\Users\carlt\DotNetAiWorkbench\bin` and run.
+Verified in a fresh `cmd.exe`: `hostname` and `dotnet` resolve; `agenttrace`, `dotnet-autoformat` and `dotnet-hygiene` resolve from `%WORKBENCH_HOME%\bin` and run.
 
 **Deployment identity.** Workbench revision recorded at session entry: `f2c7991f9b186f2ae644c706e9f6f613b7e77424-20261205T100816Z-c568bd93`. Not re-verified with `--build-info` in the final shell, where `WORKBENCH_REVISION` was unset.
 
@@ -77,7 +77,22 @@ Verified in a fresh `cmd.exe`: `hostname` and `dotnet` resolve; `agenttrace`, `d
 - Managed policy: `5f8ff01`.
 - Normalization of 21 tracked C# files: `1400a59`. `tests/package-smoke/consumer-program.cs` is excluded because it is not owned by an SDK project.
 - Regression: Autoformat's unused-using removal deleted `using BlazorFlowGraph.Protocol;` from `samples/LargeGraphStress/SyntheticGraphGenerator.cs`, and the sample stopped compiling. The sample is outside `eng/check.ps1`, so the gate did not catch it. Accepted workaround: restore the using after formatting and before final build validation (`5e6c3b8`). Autoformat, its policy, file eligibility and the build gate are unchanged; the workbench defect is tracked separately.
-- AgenTrace: invocation-level only, per the clarification. No tracing code is in the repository. The installed CLI has no `status` command, so the session record is not independently confirmed here.
+- AgenTrace: invocation-level only, per the clarification. No tracing code is in the repository. Coverage and gaps are recorded below.
+
+**Sample registry validation (negative evidence).** Previously unexecuted; run for this closeout with the existing validator (`tooling/scripts/validate-samples-registry.ps1`), no samples started, actual registry unmodified:
+
+| Input | Exit | Diagnostic |
+|---|---|---|
+| `samples/SAMPLES.json` (real registry, positive control) | 0 | "Sample registry validation passed" |
+| Disposable fixture with duplicate port | 1 | `Duplicate port 5101: 'minimal-viewer' and 'incremental-updates'.` and a launchSettings binding mismatch for `incremental-updates` |
+| Disposable fixture with missing project | 1 | `Entry 4 projectPath does not exist: samples/DoesNotExist/DoesNotExist.csproj`; registry entry pointing to missing project |
+
+**AgenTrace evidence (`agenttrace report --session M0012`).**
+- Observed window: 2026-12-05T20:45:52Z to 23:22:20Z (02:36:28). Command coverage 00:14:17.790 across 24 paired commands, all by actor `implementer`. 8 commands reported failed or interrupted. Declared-operation coverage 0. Unattributed observed gaps 02:22:10.290. The report states that all activity is agent-reported and that durations are UTC differences between separate CLI calls.
+- Gap 1: activity before 20:45:52 (session entry, baseline and the earliest commits) is outside the recorded window.
+- Gap 2: after the failed `eng/samples.ps1 -Detach` at 21:11:47, no commands are recorded until the stop annotation at 23:22:20. The LargeGraphStress repair, the sample lifecycle and index checks, release-check and package smoke, the prepare-release and publish dry-run checks, the E2E pass and the workstation PATH correction are therefore not in the trace.
+- Gap 3: the trace records only commands invoked through `agenttrace command start/end`; no other activity can be shown.
+- These events were not reconstructed. Their results are carried by the command table and the ledger, which record actual results.
 
 **Windows commands executed (final state, on `planning/M0012-windows-local-rebaseline`).**
 
