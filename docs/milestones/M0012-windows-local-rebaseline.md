@@ -182,3 +182,5 @@ Scope: publication version safety (AC-05), sample process ownership (AC-03), res
 - Autoformat may strip the restored using again; the samples remain outside `eng/check.ps1`.
 - Release qualification and publication remain deferred. Nothing was published or tagged.
 - Any shell started before the PATH correction must be restarted to inherit the corrected user environment.
+
+**Planner review disposition (2026-12-06).** Accepted with bounded local-development limitations: foreground cleanup logs unconfirmed termination without retaining ownership records or independently propagating a cleanup failure; detached termination confirms the recorded root process identity is gone but does not independently confirm every descendant has exited after a partial taskkill failure. These failure paths were not exercised on Windows. The owner authorized merge after review. No additional process-supervision infrastructure or correction round is required for M0012; revisit only if relevant to subsequent sample redesign. Historical trace gaps remain accepted agent execution failures, not reconstructed evidence.
