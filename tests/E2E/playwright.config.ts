@@ -1,10 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
+import { sampleHostCommand, sampleHostUrl } from "./shared/host.ts";
 
-// MinimalViewer on its registry port. Playwright owns the webServer process: a listener that already occupies
-// the port is reported as a conflict instead of being reused or terminated.
-const port = 5101;
-const baseURL = `http://127.0.0.1:${port}`;
-
+// Ordinary real-browser E2E against the single sample host. Screenshot capture lives in capture/ and has its
+// own configuration (playwright.capture.config.ts), so it never runs as part of this suite.
 export default defineConfig({
   testDir: "./src",
   fullyParallel: true,
@@ -12,7 +10,7 @@ export default defineConfig({
   workers: process.env.CI ? 1 : undefined,
   reporter: [["list"], ["html", { open: "never" }]],
   use: {
-    baseURL,
+    baseURL: sampleHostUrl,
     trace: "on-first-retry",
   },
   projects: [
@@ -22,8 +20,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `dotnet run --project ../../samples/MinimalViewer/MinimalViewer.csproj --no-launch-profile --no-build --configuration Release -- --urls ${baseURL}`,
-    url: baseURL,
+    command: sampleHostCommand,
+    url: sampleHostUrl,
     reuseExistingServer: false,
     timeout: 120_000,
   },

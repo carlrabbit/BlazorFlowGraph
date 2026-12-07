@@ -1,0 +1,9 @@
+@page "/examples/minimal"
+@rendermode RenderMode.InteractiveServer
+
+<SampleShell Title="Minimal viewer" Purpose="Smallest hosted graph: a gateway, services, datastores and a cache from one static snapshot." RenderPath="RenderPath.LiveGraph">
+    <p class="hint">Pan with mouse drag · Zoom with scroll wheel</p>
+    <div class="graph-region" data-testid="graph-region">
+        <DataflowGraph Snapshot="@_snapshot" Width="900" Height="550" />
+    </div>
+</SampleShell>

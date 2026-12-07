@@ -1,0 +1,16 @@
+@page "/examples/incremental"
+@rendermode RenderMode.InteractiveServer
+
+<SampleShell Title="Incremental updates" Purpose="Add, remove or reset nodes. Each change publishes a new snapshot version to the same live graph." RenderPath="RenderPath.LiveGraph">
+    <div class="controls">
+        <button data-testid="add-node" @onclick="AddNode">Add Node</button>
+        <button data-testid="remove-node" @onclick="RemoveLastNode" disabled="@(_snapshot.Nodes.Count == 0)">Remove Node</button>
+        <button data-testid="reset-graph" @onclick="Reset">Reset</button>
+        <span class="hint" data-testid="incremental-status" data-version="@_snapshot.Version" data-node-count="@_snapshot.Nodes.Count" data-edge-count="@_snapshot.Edges.Count">
+            Version @_snapshot.Version &bull; @_snapshot.Nodes.Count nodes &bull; @_snapshot.Edges.Count edges
+        </span>
+    </div>
+    <div class="graph-region" data-testid="graph-region">
+        <DataflowGraph Snapshot="@_snapshot" Width="900" Height="480" />
+    </div>
+</SampleShell>

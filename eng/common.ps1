@@ -120,3 +120,37 @@ function Get-TypeScriptPackageDirectories {
     }
     return $dirs | Where-Object { Test-Path -LiteralPath (Join-Path $RepositoryRoot "$_/package.json") }
 }
+
+# Single local sample host (M0013): one project, one loopback endpoint. Shared by eng/samples.ps1,
+# eng/e2e.ps1 and eng/screenshots.ps1; tests/E2E/shared/host.ts carries the same port and command.
+$SampleHostProject = 'samples/BlazorFlowGraph.Samples/BlazorFlowGraph.Samples.csproj'
+$SampleHostPort = 5100
+$SampleHostUrl = "http://127.0.0.1:$SampleHostPort"
+
+function Assert-SampleHostPortFree {
+    # Fails clearly when the loopback port is taken. The listener is never reused or terminated.
+    $listener = $null
+    try {
+        $listener = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Parse('127.0.0.1'), $SampleHostPort)
+        $listener.Start()
+    }
+    catch {
+        throw "Port $SampleHostPort on 127.0.0.1 is already in use. Stop the process that owns it; the sample host will not reuse or terminate it."
+    }
+    finally {
+        if ($listener) { $listener.Stop() }
+    }
+}
+
+function Initialize-BrowserTests {
+    # Frozen Bun install and Chromium for the existing tests/E2E Playwright package (outside the root workspace).
+    Require-Command bun
+    Push-Location -LiteralPath (Join-Path $RepositoryRoot 'tests/E2E')
+    try {
+        Invoke-Native -FilePath 'bun' -Arguments @('install', '--frozen-lockfile')
+        Invoke-Native -FilePath 'bun' -Arguments @('x', 'playwright', 'install', 'chromium')
+    }
+    finally {
+        Pop-Location
+    }
+}

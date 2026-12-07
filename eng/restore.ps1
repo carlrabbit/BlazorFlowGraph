@@ -1,5 +1,5 @@
 # Restores .NET solution dependencies and root Bun workspace dependencies.
-# Sample projects are outside the solution and are restored by eng/samples.ps1 and eng/release-check.ps1.
+# The solution includes the single sample host (samples/BlazorFlowGraph.Samples), so one restore covers it.
 [CmdletBinding()]
 param()
 

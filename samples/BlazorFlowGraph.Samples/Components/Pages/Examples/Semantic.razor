@@ -1,0 +1,43 @@
+@page "/examples/semantic"
+@rendermode RenderMode.InteractiveServer
+@inject BlazorFlowGraph.Projection.IGraphProjector Projector
+
+<SampleShell Title="Semantic annotations" Purpose="Annotated CLR model objects projected into a graph. Toggle optional nodes or edges to re-project; click a node, edge or group to see the inspection callback." RenderPath="RenderPath.LiveGraph">
+    <div class="controls">
+        <button data-testid="toggle-worker" @onclick="ToggleReportingWorker">@(_includeReportingWorker ? "Hide reporting worker" : "Add reporting worker")</button>
+        <button data-testid="toggle-cache" @onclick="ToggleCache">@(_includeCache ? "Remove cache edge" : "Restore cache edge")</button>
+        <button data-testid="reset-model" @onclick="ResetModel">Reset model</button>
+        <span class="hint" data-testid="semantic-status" data-node-count="@(_snapshot?.Nodes.Count ?? 0)" data-edge-count="@(_snapshot?.Edges.Count ?? 0)" data-group-count="@(_snapshot?.Groups?.Count ?? 0)">
+            Projected @_semanticObjects.Count semantic objects into @(_snapshot?.Nodes.Count ?? 0) nodes, @(_snapshot?.Edges.Count ?? 0) edges, and @(_snapshot?.Groups?.Count ?? 0) groups.
+        </span>
+    </div>
+
+    <div class="semantic-list">
+        <strong>Annotated model objects:</strong>
+        <ul>
+            @foreach (var description in _descriptions)
+            {
+                <li>@description</li>
+            }
+        </ul>
+    </div>
+
+    <div class="graph-region" data-testid="graph-region">
+        <DataflowGraph Snapshot="@_snapshot" Width="980" Height="560" OnInspection="OnInspectionAsync" />
+    </div>
+
+    @if (_lastInspection is not null)
+    {
+        <div class="hint" style="margin-top:0.5rem" data-testid="last-inspection" data-target-type="@_lastInspection.TargetType">
+            Last inspection: <strong>@_lastInspection.TargetType</strong>
+            @if (_lastInspection.TargetIds.Count > 0)
+            {
+                <span>&nbsp;(@string.Join(", ", _lastInspection.TargetIds))</span>
+            }
+            @if (!string.IsNullOrWhiteSpace(_lastInspection.Label))
+            {
+                <span>&nbsp;- @_lastInspection.Label</span>
+            }
+        </div>
+    }
+</SampleShell>

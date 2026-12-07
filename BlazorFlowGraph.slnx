@@ -8,6 +8,9 @@
     <Project Path="src/DotNet/BlazorFlowGraph.Protocol/BlazorFlowGraph.Protocol.csproj" />
     <Project Path="src/DotNet/BlazorFlowGraph.Semantics/BlazorFlowGraph.Semantics.csproj" />
   </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/BlazorFlowGraph.Samples/BlazorFlowGraph.Samples.csproj" />
+  </Folder>
   <Folder Name="/tests/" />
   <Folder Name="/tests/DotNet/">
     <Project Path="tests/DotNet/BlazorFlowGraph.Diffing.Tests/BlazorFlowGraph.Diffing.Tests.csproj" />

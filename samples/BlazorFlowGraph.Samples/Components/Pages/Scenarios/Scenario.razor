@@ -1,0 +1,19 @@
+@page "/scenarios/{Id}"
+@rendermode RenderMode.InteractiveServer
+
+<SampleShell Title="@_title" Purpose="@_purpose" RenderPath="RenderPath.LiveGraph">
+    @if (_scenario is null)
+    {
+        <p data-testid="scenario-unknown">Unknown review scenario <code>@Id</code>.</p>
+    }
+    else
+    {
+        <p class="hint" data-testid="scenario-id" data-scenario-id="@_scenario.Id">
+            Scenario <code>@_scenario.Id</code> · layout @_scenario.LayoutStrategy / @_scenario.LayoutDirection · version @_scenario.Snapshot.Version · @_scenario.Snapshot.Nodes.Count nodes · @_scenario.Snapshot.Edges.Count edges
+        </p>
+        <div class="graph-region" data-testid="graph-region">
+            <DataflowGraph Snapshot="@_scenario.Snapshot" Width="1100" Height="650"
+                           LayoutStrategy="@_scenario.LayoutStrategy" LayoutDirection="@_scenario.LayoutDirection" />
+        </div>
+    }
+</SampleShell>
