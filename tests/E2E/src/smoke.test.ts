@@ -1,8 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("the sample host renders the MinimalViewer service graph as SVG in Chromium", async ({
-  page,
-}) => {
+test("the sample host renders the minimal example graph as SVG in Chromium", async ({ page }) => {
   await page.goto("/examples/minimal");
 
   const graph = page.locator(".dataflow-graph");

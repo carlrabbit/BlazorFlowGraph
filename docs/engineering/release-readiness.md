@@ -18,7 +18,7 @@ eng/release-check.ps1 <version>
 2. release build (`eng/build.ps1`)
 3. `eng/package.ps1 <version>`
 4. `eng/package-smoke.ps1 <version>`
-5. `eng/samples.ps1 --dry-run`
+5. `eng/samples.ps1 -DryRun`
 6. `eng/public-api.ps1`
 7. `eng/public-docs.ps1`
 

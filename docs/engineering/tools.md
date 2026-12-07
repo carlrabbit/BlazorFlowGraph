@@ -6,8 +6,8 @@ This document describes the shared tooling scripts and configuration used across
 
 ## Contents
 
-- `tooling/scripts/validate-samples-registry.ps1` — validates deterministic sample registry and port invariants
-- `eng/samples.ps1` — validates, builds, and launches all registered samples concurrently
+- `eng/*.ps1` — canonical engineering commands; see [Windows command contract](windows-command-contract.md)
+- `tooling/scripts/` — currently contains no scripts. The sample registry validator was retired with the multi-project sample set in M0013.
 
 ## Authority
 

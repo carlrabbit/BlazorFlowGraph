@@ -24,6 +24,9 @@ if ($DryRun) {
 Require-Command dotnet
 Require-Command bun
 
+Write-Step "Checking that port $SampleHostPort on 127.0.0.1 is free"
+Assert-SampleHostPortFree
+
 Write-Step 'Restoring and building (fresh browser bundle and solution, including the sample host)'
 & (Join-Path $PSScriptRoot 'restore.ps1')
 & (Join-Path $PSScriptRoot 'build.ps1')
@@ -33,8 +36,6 @@ if (-not (Test-Path -LiteralPath $assemblyPath -PathType Leaf)) {
     throw "Sample host was not built: $builtAssembly"
 }
 
-Write-Step "Checking that port $SampleHostPort on 127.0.0.1 is free"
-Assert-SampleHostPortFree
 
 Write-Step "Sample host: $SampleHostUrl/ (Ctrl+C stops it)"
 $hostProcess = $null
@@ -50,3 +51,4 @@ finally {
         Write-Host 'Stopped the sample host process started by this run.' -ForegroundColor Yellow
     }
 }
+
