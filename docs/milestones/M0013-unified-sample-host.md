@@ -1,7 +1,7 @@
 # M0013 — Unified sample host and screenshot-based review
 
 **ID:** M0013
-**State:** ready
+**State:** blocked (scoped Autoformat normalization; see completion note)
 **Type:** migration
 
 ## Goal and target capability
@@ -52,4 +52,34 @@ Planner target is sample-host-and-review.md. Synchronize Windows commands (sampl
 
 ## Completion note
 
-Pending. Record real command results, capture ZIP path/size/count, scenario failures/observed issues, deployment and trace/format outcomes, limitations and deferred checks.
+**Milestone status: BLOCKED.** Every acceptance obligation and DOC-01 is evidenced below. The scoped Autoformat normalization of sample C# (operational instruction) has not run, so the milestone cannot be complete.
+
+**Commits.** `bfe5e76` is the implementation and documentation checkpoint. This completion note is in the following commit; its SHA is in the final report. Branch `planning/M0013-unified-sample-host`, PR https://github.com/carlrabbit/BlazorFlowGraph/pull/82. Not merged.
+
+**Validation (Windows 11, PowerShell 7).**
+- `eng/check.ps1`: exit 0 after one Biome format fix to `tests/E2E/src/smoke.test.ts`. Restore, Release build including the sample host, four .NET test hosts, `bun run check`, source typechecks.
+- `eng/e2e.ps1`: exit 0, 8 passed (7.3 s) in real Chromium against the sample host.
+- `eng/screenshots.ps1` (full): COMPLETE, 18 PNGs. Run `artifacts/screenshots/20261207T204305Z-bfe5e76/`. ZIP `C:\src\BlazorFlowGraph\artifacts\screenshots\20261207T204305Z-bfe5e76.zip`, 880,877 bytes. Generated output, not committed.
+- `eng/screenshots.ps1 -Scenario branching`: COMPLETE, 1 PNG. ZIP `artifacts/screenshots/20261207T204404Z-bfe5e76.zip`, 24,967 bytes.
+- Negative paths, run earlier in this milestone: unknown scenario exits 1 before the host starts and leaves the existing pack untouched; a readiness failure with a disposable missing locator gives INCOMPLETE, exit 1, no ZIP (temporary edit reverted); an occupied port 5100 makes the launcher exit 1 in about 1 s and leaves the listener running; host exit releases the port; `-DryRun` prints the plan and creates no artifacts.
+- Visually inspected (actual PNGs): gallery, minimal, grouped, dense, incremental-after, layout, diagnostics, themes-dark, branching. The other nine were checked by manifest dimensions, byte size and DOM readiness only.
+
+**Product findings (recorded, not fixed).**
+1. Grouped scenario: no group boundaries are drawn in the live graph (0 of 2). The host's render passes no groups to layout, and the page text reports the groups instead.
+2. Live graphs sit cramped in the top-left of the 1100x650 region. Ranks stack top to bottom in a narrow column, although the scenario label says Layered / LeftToRight. Most of the region stays empty.
+3. Edge labels overlap nodes or each other (minimal, branching).
+4. Dense (180 nodes): the bottom row is clipped by the viewport. The density input shows `0,02` because the browser locale formats the decimal.
+5. Theme workshop, dark draft card: the right-hand and top nodes are clipped by the static card width (421 px).
+6. Pointer clicks on live nodes land on the SVG (pointer capture). The semantic inspection test therefore dispatches click events; a real pointer inspection path is not verified.
+7. Unknown route `/scenarios/{id}` returns 200 rather than 404.
+8. Flakiness: an early E2E run had two failures, addressed by assertion adjustments. Later full runs passed 8/8. One layout assertion failed once and passed on immediate rerun. Not root-caused.
+
+**Blocker.** Scoped Autoformat normalization of sample C# has not run. `dotnet autoformat normalize --no-restore` refuses because the managed Autoformat policy is a previous revision and asks for `dotnet autoformat init`. The `init` request was denied by the auto-mode permission classifier. It was not retried or bypassed, and the policy was not edited by hand. Remaining steps once permitted: run init, commit the policy change separately, run scoped normalize on `samples/BlazorFlowGraph.Samples/**/*.cs`, inspect the diff, restore and build, then commit.
+
+**Deployment and trace.** AgenTrace `0.13.0-preview.0`, source revision `1ca4f1141c0560f52a57449cc9bb9056ae685082`. Session M0013 (actor `implementer`) records command start and end events for every substantive command in this stretch. Gaps: commands before the session start (checkout, fetch, Workbench pin, build-info) and read-only commands are not traced. The pin step's record cannot be confirmed from this session's notes. Durations are UTC differences between CLI calls, not measured process runtimes.
+
+**Limitations and deferred checks.**
+- Foreground Ctrl+C interruption is not exercised; only the unexpected-exit path is.
+- Fresh-checkout restore is not demonstrated.
+- `eng/release-check.ps1` is not run end to end; routing is checked by static inspection, per the milestone.
+- Historical milestones, research and generated screenshots are not modified or committed.
