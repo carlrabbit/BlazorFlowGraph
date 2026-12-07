@@ -39,8 +39,12 @@
   "engineeringCommands": {
     "canonicalInterface": "eng",
     "implementation": "repository-specific",
-    "supportedLaunchers": ["PowerShell"],
-    "testedPlatforms": ["Windows 11 Pro 10.0.26300 with PowerShell 7.7.0"]
+    "supportedLaunchers": [
+      "PowerShell"
+    ],
+    "testedPlatforms": [
+      "Windows 11 Pro 10.0.26300 with PowerShell 7.7.0"
+    ]
   },
   "activeDocumentationLayers": [
     "engineering",
@@ -50,11 +54,14 @@
     "decisions",
     "public-docs"
   ],
-  "inactiveDocumentationLayers": ["tbps", "unmanaged-guide-copies"],
+  "inactiveDocumentationLayers": [
+    "tbps",
+    "unmanaged-guide-copies"
+  ],
   "planningExtensions": [
     {
       "id": "dotnet-ai-workbench",
-      "version": "0.1.0"
+      "version": "0.3.0"
     }
   ]
 }

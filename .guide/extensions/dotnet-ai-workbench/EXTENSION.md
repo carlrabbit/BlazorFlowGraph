@@ -1,20 +1,12 @@
 # Planning Extension — .NET AI Workbench
 
 ID: dotnet-ai-workbench
-Version: 0.1.0
-Provenance: project-authored from user-approved adoption and Workbench operating instructions/CLI skills inspected at carlrabbit/dotnet-ai-code-hygiene (main observed at f2c7991f9b186f2ae644c706e9f6f613b7e77424). No upstream extension was found in the inspected tree.
+Version: 0.3.0
+Provenance: project-local adaptation of provider canonical extension carlrabbit/dotnet-ai-code-hygiene at 4a3c73b263ea0fa22bccda182b589894a420c7a8, docs/planning-extension/EXTENSION.md (v0.3.0). Owner-directed adaptations 2026-12-07: no routine trace evaluation/report/identity gate, Markdown exclusion, retain standalone Biome until separately approved adoption. This registered local text is pinned operative authority; do not fetch mutable upstream during normal planning.
 
-## Applicability
+- Ordinary implementation/correction: use operator-installed default commands and existing skills, no deployment pin/identity report or tool installation/update. Native AgentTrace hooks preferred for adopted/trusted supported runtimes, direct manual fallback only where unavailable/unsupported. Do not duplicate lifecycle or observed commands. Recorder failure: report once, continue authorized work. Trace inspection/export/coverage assessment only on explicit request or concrete diagnostic need, not routine completion. No repository instrumentation.
+- Planning and handoff: resolve applicable scopes and record operational instructions in ready milestone and prompt, reference docs/engineering/workbench.md. No trace acceptance IDs, report or session-discovery obligation. Do not impose new obligations retroactively without amendment. Operator owns hook installation/trust and capture policy.
+- Formatting: mandatory scoped Autoformat for authorized changed C#; select Razor scope when applicable and available. Existing standalone Biome for TS/JS/JSON until separately authorized migration. Exclude all Markdown from both tools; explicit file paths only, no broad normalize. Preserve exclusions during later approved Biome adoption. Clean committed checkpoint, review changes, repair actual regressions, final affected validation. No gratuitous initialization or whole-repository normalization.
+- Review: review actual product changes and validation, formatting defects if relevant; no routine trace evaluation. Trace failures do not block product completion. Hygiene only if explicitly assigned. Release separately authorized.
 
-All implementation and correction sessions require AgentTrace. Code-changing work requires Autoformat for C# in the authorized scope; TS retains Biome, Razor markup remains outside Autoformat coverage. Do not install tools automatically or introduce semantic Hygiene reviews as an additional gate.
-
-## Workflow points
-
-- Initialization: establish local Workbench availability, record deployment identity, configure ignored trace storage, initialize managed C# policy and review normalization in a clean checkpoint.
-- Planning: resolve actual executor availability and scope, and reference docs/engineering/workbench.md in applicable milestones. Specify explicit entry, completion and exit ordering in the handoff and generated implementation/correction prompts.
-- Implementation: pin deployment before work, start trace at session entry, record engineering command invocations and relevant external operations, apply Autoformat before final affected-code checks, inspect resulting diffs and repair defects within scope. AgentTrace is operated directly by the agent and traces invocations, not internal execution steps. Engineering tooling works without AgentTrace; repository-owned tracing wrappers, helpers or instrumentation are not permitted.
-- Review: inspect reported tool revision, formatting scope/results, trace coverage and actual final validation. Do not infer completion from tool exit codes alone.
-- Session exit: stop trace for complete, blocked or paused sessions; preserve truthful failure/coverage notes.
-- Release: retain explicit authorization for publication; tracing never stores credentials.
-
-Required unavailable tools block affected work; resolve with planning/operator rather than silently skipping. No extra evidence registry. Concrete execution details live in docs/engineering/workbench.md.
+Concrete operational commands and temporary Markdown exclusion are in docs/engineering/workbench.md.
