@@ -11,7 +11,9 @@ export default defineConfig({
   workers: 1,
   retries: 0,
   reporter: [["list"]],
-  outputDir: process.env.SCREENSHOT_RUN_DIR ? `${process.env.SCREENSHOT_RUN_DIR}/diagnostics` : "test-results-capture",
+  outputDir: process.env.SCREENSHOT_RUN_DIR
+    ? `${process.env.SCREENSHOT_RUN_DIR}/diagnostics`
+    : "test-results-capture",
   use: {
     baseURL: sampleHostUrl,
     trace: "off",

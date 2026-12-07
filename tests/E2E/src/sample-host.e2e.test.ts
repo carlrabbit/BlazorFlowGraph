@@ -1,12 +1,15 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { expect, test, type Page } from "@playwright/test";
+import { type Page, expect, test } from "@playwright/test";
 
 // Focused real-Chromium checks for the migrated sample host. Each test uses a fresh page; live graphs are
 // awaited through their rendered SVG before any interaction.
 
-const bundlePath = join(process.cwd(), "../../src/DotNet/BlazorFlowGraph.Blazor/wwwroot/js/dataflow-visualizer.js");
+const bundlePath = join(
+  process.cwd(),
+  "../../src/DotNet/BlazorFlowGraph.Blazor/wwwroot/js/dataflow-visualizer.js",
+);
 
 function collectErrors(page: Page): string[] {
   const errors: string[] = [];
@@ -21,9 +24,9 @@ function collectErrors(page: Page): string[] {
 
 test("every gallery link resolves to a sample page", async ({ page, request }) => {
   await page.goto("/");
-  const hrefs = await page.locator("a.gallery-card").evaluateAll((links) =>
-    links.map((link) => link.getAttribute("href") ?? ""),
-  );
+  const hrefs = await page
+    .locator("a.gallery-card")
+    .evaluateAll((links) => links.map((link) => link.getAttribute("href") ?? ""));
   expect(hrefs).toHaveLength(10);
   for (const href of hrefs) {
     const response = await request.get(href);
@@ -31,22 +34,30 @@ test("every gallery link resolves to a sample page", async ({ page, request }) =
   }
 });
 
-test("navigation minimal -> incremental -> semantic -> theme -> minimal keeps graph state isolated", async ({ page }) => {
+test("navigation minimal -> incremental -> semantic -> theme -> minimal keeps graph state isolated", async ({
+  page,
+}) => {
   const errors = collectErrors(page);
   await page.goto("/examples/minimal");
-  await expect(page.locator('svg g.dfv-node[data-node-id="service-a"]')).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator('svg g.dfv-node[data-node-id="service-a"]')).toBeVisible({
+    timeout: 30_000,
+  });
   await expect(page.locator(".dataflow-graph svg")).toHaveCount(1);
 
   await page.getByTestId("back-to-gallery").click();
   await page.getByTestId("link-incremental").click();
-  await expect(page.locator('svg g.dfv-node[data-node-id="node-1"]')).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator('svg g.dfv-node[data-node-id="node-1"]')).toBeVisible({
+    timeout: 30_000,
+  });
   // No previous graph's nodes may survive a full document navigation.
   await expect(page.locator('svg g.dfv-node[data-node-id="service-a"]')).toHaveCount(0);
   await expect(page.locator(".dataflow-graph svg")).toHaveCount(1);
 
   await page.getByTestId("back-to-gallery").click();
   await page.getByTestId("link-semantic").click();
-  await expect(page.locator('svg g.dfv-node[aria-label="API Gateway"]')).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator('svg g.dfv-node[aria-label="API Gateway"]')).toBeVisible({
+    timeout: 30_000,
+  });
   await expect(page.locator('svg g.dfv-node[data-node-id="node-1"]')).toHaveCount(0);
 
   await page.getByTestId("back-to-gallery").click();
@@ -56,7 +67,9 @@ test("navigation minimal -> incremental -> semantic -> theme -> minimal keeps gr
 
   await page.getByTestId("back-to-gallery").click();
   await page.getByTestId("link-minimal").click();
-  await expect(page.locator('svg g.dfv-node[data-node-id="service-a"]')).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator('svg g.dfv-node[data-node-id="service-a"]')).toBeVisible({
+    timeout: 30_000,
+  });
   await expect(page.locator(".dataflow-graph svg")).toHaveCount(1);
 
   expect(errors).toEqual([]);
@@ -65,7 +78,9 @@ test("navigation minimal -> incremental -> semantic -> theme -> minimal keeps gr
 test("incremental Add, Remove and Reset change the SVG and the graph version", async ({ page }) => {
   await page.goto("/examples/incremental");
   const status = page.getByTestId("incremental-status");
-  await expect(page.locator('svg g.dfv-node[data-node-id="node-3"]')).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator('svg g.dfv-node[data-node-id="node-3"]')).toBeVisible({
+    timeout: 30_000,
+  });
   await expect(status).toHaveAttribute("data-node-count", "3");
 
   await page.getByTestId("add-node").click();
@@ -87,7 +102,9 @@ test("incremental Add, Remove and Reset change the SVG and the graph version", a
 test("semantic re-projection toggles and inspection callbacks keep working", async ({ page }) => {
   await page.goto("/examples/semantic");
   const status = page.getByTestId("semantic-status");
-  await expect(page.locator('svg g.dfv-node[aria-label="Reporting Worker"]')).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator('svg g.dfv-node[aria-label="Reporting Worker"]')).toBeVisible({
+    timeout: 30_000,
+  });
   const withWorker = await status.getAttribute("data-node-count");
 
   await page.getByTestId("toggle-worker").click();
@@ -104,7 +121,9 @@ test("semantic re-projection toggles and inspection callbacks keep working", asy
   await expect(page.getByTestId("last-inspection")).toHaveAttribute("data-target-type", "node");
 });
 
-test("layout playground regenerates and shows groups; stress seed controls regenerate the graph", async ({ page }) => {
+test("layout playground regenerates and shows groups; stress seed controls regenerate the graph", async ({
+  page,
+}) => {
   await page.goto("/workshops/layout");
   const layoutStatus = page.getByTestId("layout-status");
   await expect(page.locator('svg g.dfv-node[data-node-id="n8"]')).toBeVisible({ timeout: 30_000 });
@@ -128,7 +147,9 @@ test("layout playground regenerates and shows groups; stress seed controls regen
   await expect(page.locator(".dataflow-graph svg g.dfv-node").first()).toBeVisible();
 });
 
-test("theme workshop: selection, export/import round trip, invalid draft rejection, reset and navigation", async ({ page }) => {
+test("theme workshop: selection, export/import round trip, invalid draft rejection, reset and navigation", async ({
+  page,
+}) => {
   await page.goto("/workshops/theme");
   await expect(page.getByTestId("theme-card")).toHaveCount(9);
 
@@ -162,8 +183,12 @@ test("theme workshop: selection, export/import round trip, invalid draft rejecti
 
 test("the served browser bundle matches the packaged bundle on disk", async ({ page }) => {
   await page.goto("/examples/minimal");
-  const served = await page.request.get("/_content/BlazorFlowGraph.Blazor/js/dataflow-visualizer.js");
-  const servedHash = createHash("sha256").update(await served.body()).digest("hex");
+  const served = await page.request.get(
+    "/_content/BlazorFlowGraph.Blazor/js/dataflow-visualizer.js",
+  );
+  const servedHash = createHash("sha256")
+    .update(await served.body())
+    .digest("hex");
   const packagedHash = createHash("sha256").update(readFileSync(bundlePath)).digest("hex");
   expect(servedHash).toBe(packagedHash);
 });

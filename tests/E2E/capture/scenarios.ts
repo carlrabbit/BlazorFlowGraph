@@ -38,4 +38,3 @@ export interface ScenarioRecord {
   readonly images: ImageRecord[];
   readonly pageErrors: string[];
 }
-
