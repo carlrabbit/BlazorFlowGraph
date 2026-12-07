@@ -1,7 +1,7 @@
 # M0013 — Unified sample host and screenshot-based review
 
 **ID:** M0013
-**State:** blocked (scoped Autoformat normalization; see completion note)
+**State:** complete (engineering acceptance; see completion note)
 **Type:** migration
 
 ## Goal and target capability
@@ -52,15 +52,18 @@ Planner target is sample-host-and-review.md. Synchronize Windows commands (sampl
 
 ## Completion note
 
-**Milestone status: BLOCKED.** Every acceptance obligation and DOC-01 is evidenced below. The scoped Autoformat normalization of sample C# (operational instruction) has not run, so the milestone cannot be complete.
+**Milestone status: COMPLETE** (engineering acceptance). Every acceptance obligation, DOC-01 and the scoped Autoformat normalization are evidenced below. Visual assessment of the captures remains the planner's and user's step.
 
-**Commits.** `bfe5e76` is the implementation and documentation checkpoint. This completion note is in the following commit; its SHA is in the final report. Branch `planning/M0013-unified-sample-host`, PR https://github.com/carlrabbit/BlazorFlowGraph/pull/82. Not merged.
+**Commits.** Implementation and docs `bfe5e76`; Biome exclusions `f0d88e8`; Autoformat policy `89455f0`; this completion and the normalization `de989f5` (normalization commit is the final code state). Branch `planning/M0013-unified-sample-host`, PR https://github.com/carlrabbit/BlazorFlowGraph/pull/82. Not merged.
 
-**Validation (Windows 11, PowerShell 7).**
-- `eng/check.ps1`: exit 0 after one Biome format fix to `tests/E2E/src/smoke.test.ts`. Restore, Release build including the sample host, four .NET test hosts, `bun run check`, source typechecks.
-- `eng/e2e.ps1`: exit 0, 8 passed (7.3 s) in real Chromium against the sample host.
-- `eng/screenshots.ps1` (full): COMPLETE, 18 PNGs. Run `artifacts/screenshots/20261207T204305Z-bfe5e76/`. ZIP `C:\src\BlazorFlowGraph\artifacts\screenshots\20261207T204305Z-bfe5e76.zip`, 880,877 bytes. Generated output, not committed.
-- `eng/screenshots.ps1 -Scenario branching`: COMPLETE, 1 PNG. ZIP `artifacts/screenshots/20261207T204404Z-bfe5e76.zip`, 24,967 bytes.
+**Validation at `de989f5` (Windows 11, PowerShell 7).**
+- `eng/check.ps1`: exit 0. Restore, Release build including the sample host, four .NET test hosts, `bun run check`, source typechecks.
+- `eng/e2e.ps1`: exit 0, 8 passed (8.8 s) in real Chromium against the sample host.
+- Fresh clone of the pushed branch: `eng/restore.ps1` and `eng/build.ps1` exit 0 (NuGet packages came from the local cache).
+- `eng/screenshots.ps1` (full): COMPLETE, 18 PNGs. Run `artifacts/screenshots/20261207T221300Z-de989f5/`. ZIP `C:\src\BlazorFlowGraph\artifacts\screenshots\20261207T221300Z-de989f5.zip`, 881,349 bytes. Generated output, not committed.
+- `eng/screenshots.ps1 -Scenario branching`: COMPLETE, 1 PNG. ZIP `artifacts/screenshots/20261207T221333Z-de989f5.zip`, 24,967 bytes.
+- Earlier packs at `bfe5e76` (`20261207T204305Z`, `20261207T204404Z`) were captured before the Autoformat normalization. The visual findings below apply to both.
+- Biome: `bun x biome check .` exit 0 (60 files) after the exclusions.
 - Negative paths, run earlier in this milestone: unknown scenario exits 1 before the host starts and leaves the existing pack untouched; a readiness failure with a disposable missing locator gives INCOMPLETE, exit 1, no ZIP (temporary edit reverted); an occupied port 5100 makes the launcher exit 1 in about 1 s and leaves the listener running; host exit releases the port; `-DryRun` prints the plan and creates no artifacts.
 - Visually inspected (actual PNGs): gallery, minimal, grouped, dense, incremental-after, layout, diagnostics, themes-dark, branching. The other nine were checked by manifest dimensions, byte size and DOM readiness only.
 
@@ -74,12 +77,14 @@ Planner target is sample-host-and-review.md. Synchronize Windows commands (sampl
 7. Unknown route `/scenarios/{id}` returns 200 rather than 404.
 8. Flakiness: an early E2E run had two failures, addressed by assertion adjustments. Later full runs passed 8/8. One layout assertion failed once and passed on immediate rerun. Not root-caused.
 
-**Blocker.** Scoped Autoformat normalization of sample C# has not run. `dotnet autoformat normalize --no-restore` refuses because the managed Autoformat policy is a previous revision and asks for `dotnet autoformat init`. The `init` request was denied by the auto-mode permission classifier. It was not retried or bypassed, and the policy was not edited by hand. Remaining steps once permitted: run init, commit the policy change separately, run scoped normalize on `samples/BlazorFlowGraph.Samples/**/*.cs`, inspect the diff, restore and build, then commit.
+**Autoformat (resolved under the user's permission).**
+- `dotnet autoformat init` upgraded the managed policy in `.editorconfig` (commit `89455f0`). It removed two severity lines, `dotnet_diagnostic.IDE0004.severity` and `IDE0005.severity` (unnecessary cast and unnecessary using). Reviewers should weigh that: unused-using and unused-cast warnings are no longer raised by the policy.
+- `dotnet autoformat normalize` on the whole `samples/BlazorFlowGraph.Samples` directory refused: it selects the sample's JavaScript, and Autoformat then requires `init --biome`, which would replace the repository's `biome.json` and adopt Biome 2.6.10 while this repository pins Biome 1.9.4. Neither was done. The normalize ran on the ten tracked sample `.cs` files only. Seven changed (formatting only, reviewed in full); restore and build pass; the fast gate and E2E pass on that commit.
+- Biome exclusions: the requested `"!**/*.md"` and `"!**/*.markdown"` appended to `files.include` are rejected by Biome 1.9.4 ("recursive wildcards must form a single path component"); negated `!**` patterns in `include` are not accepted at all. The same two patterns were added to the end of `files.ignore` (commit `f0d88e8`), which excludes Markdown from Biome checks. The `include` array is unchanged.
 
 **Deployment and trace.** AgenTrace `0.13.0-preview.0`, source revision `1ca4f1141c0560f52a57449cc9bb9056ae685082`. Session M0013 (actor `implementer`) records command start and end events for every substantive command in this stretch. Gaps: commands before the session start (checkout, fetch, Workbench pin, build-info) and read-only commands are not traced. The pin step's record cannot be confirmed from this session's notes. Durations are UTC differences between CLI calls, not measured process runtimes.
 
 **Limitations and deferred checks.**
 - Foreground Ctrl+C interruption is not exercised; only the unexpected-exit path is.
-- Fresh-checkout restore is not demonstrated.
 - `eng/release-check.ps1` is not run end to end; routing is checked by static inspection, per the milestone.
 - Historical milestones, research and generated screenshots are not modified or committed.
