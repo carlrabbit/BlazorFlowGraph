@@ -18,11 +18,14 @@ public partial class Stress
     private void Generate()
     {
         var stopwatch = Stopwatch.StartNew();
+
         _snapshot = SyntheticGraphGenerator.GenerateGraph(
             nodes: Math.Clamp(_nodeCount, 25, 400),
             edgeDensity: Math.Clamp(_edgeDensity, 0.001, 0.050),
             version: ++_version,
-            seed: _seed);
+            seed: _seed
+        );
+
         stopwatch.Stop();
         _lastGenerationMs = stopwatch.ElapsedMilliseconds;
     }

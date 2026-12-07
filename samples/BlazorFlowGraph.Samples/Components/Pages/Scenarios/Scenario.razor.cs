@@ -1,5 +1,5 @@
-using Microsoft.AspNetCore.Components;
 using BlazorFlowGraph.Samples.Fixtures;
+using Microsoft.AspNetCore.Components;
 
 namespace BlazorFlowGraph.Samples.Components.Pages.Scenarios;
 

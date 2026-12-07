@@ -41,6 +41,7 @@ public partial class Semantic
         _inventory = new InventoryService { Database = _inventoryDatabase, Bus = _eventBus };
         _gateway = new ApiGateway { Orders = _orders, Inventory = _inventory };
         _reportingWorker = new ReportingWorker { Bus = _eventBus, Database = _ordersDatabase };
+
         _applicationTier = new ApplicationTier
         {
             Gateway = _gateway,
@@ -48,6 +49,7 @@ public partial class Semantic
             Inventory = _inventory,
             Reporting = _reportingWorker,
         };
+
         _storageTier = new StorageTier
         {
             OrdersDatabase = _ordersDatabase,
@@ -87,10 +89,14 @@ public partial class Semantic
         ];
 
         if (_includeCache)
+        {
             _semanticObjects.Add(_ordersCache!);
+        }
 
         if (_includeReportingWorker)
+        {
             _semanticObjects.Add(_reportingWorker!);
+        }
 
         _semanticObjects.Add(_applicationTier!);
         _semanticObjects.Add(_storageTier!);
@@ -99,12 +105,18 @@ public partial class Semantic
         _descriptions.Add("ApiGateway routes to OrdersService and InventoryService via [SemanticEdge].");
         _descriptions.Add("OrdersService and InventoryService are [SemanticNode] types with annotated dependencies.");
         _descriptions.Add("ApplicationTier and StorageTier are [SemanticGroup] containers that become graph groups.");
-        _descriptions.Add(_includeReportingWorker
-            ? "ReportingWorker is included to show optional semantic nodes."
-            : "ReportingWorker is hidden to show how re-projecting removes optional nodes.");
-        _descriptions.Add(_includeCache
-            ? "OrdersService currently projects a cache dependency."
-            : "OrdersService currently projects without a cache dependency.");
+
+        _descriptions.Add(
+            _includeReportingWorker
+                ? "ReportingWorker is included to show optional semantic nodes."
+                : "ReportingWorker is hidden to show how re-projecting removes optional nodes."
+        );
+
+        _descriptions.Add(
+            _includeCache
+                ? "OrdersService currently projects a cache dependency."
+                : "OrdersService currently projects without a cache dependency."
+        );
 
         _snapshot = Projector.Project(_semanticObjects, ++_version);
     }
@@ -120,40 +132,64 @@ public partial class Semantic
     private sealed class ApiGateway
     {
         [SemanticEdge(Label = "routes")]
-        public OrdersService? Orders { get; set; }
+        public OrdersService? Orders
+        {
+            get; set;
+        }
 
         [SemanticEdge(Label = "routes")]
-        public InventoryService? Inventory { get; set; }
+        public InventoryService? Inventory
+        {
+            get; set;
+        }
     }
 
     [SemanticNode(Label = "Orders Service", Kind = "service")]
     private sealed class OrdersService
     {
         [SemanticEdge(Label = "writes")]
-        public OrdersDatabase? Database { get; set; }
+        public OrdersDatabase? Database
+        {
+            get; set;
+        }
 
         [SemanticEdge(Label = "caches")]
-        public OrdersCache? Cache { get; set; }
+        public OrdersCache? Cache
+        {
+            get; set;
+        }
     }
 
     [SemanticNode(Label = "Inventory Service", Kind = "service")]
     private sealed class InventoryService
     {
         [SemanticEdge(Label = "writes")]
-        public InventoryDatabase? Database { get; set; }
+        public InventoryDatabase? Database
+        {
+            get; set;
+        }
 
         [SemanticEdge(Label = "publishes")]
-        public EventBus? Bus { get; set; }
+        public EventBus? Bus
+        {
+            get; set;
+        }
     }
 
     [SemanticNode(Label = "Reporting Worker", Kind = "service")]
     private sealed class ReportingWorker
     {
         [SemanticEdge(Label = "subscribes")]
-        public EventBus? Bus { get; set; }
+        public EventBus? Bus
+        {
+            get; set;
+        }
 
         [SemanticEdge(Label = "reads")]
-        public OrdersDatabase? Database { get; set; }
+        public OrdersDatabase? Database
+        {
+            get; set;
+        }
     }
 
     [SemanticNode(Label = "Orders DB", Kind = "datastore")]
@@ -171,18 +207,48 @@ public partial class Semantic
     [SemanticGroup(Label = "Application Tier", Kind = "group")]
     private sealed class ApplicationTier
     {
-        public ApiGateway? Gateway { get; set; }
-        public OrdersService? Orders { get; set; }
-        public InventoryService? Inventory { get; set; }
-        public ReportingWorker? Reporting { get; set; }
+        public ApiGateway? Gateway
+        {
+            get; set;
+        }
+
+        public OrdersService? Orders
+        {
+            get; set;
+        }
+
+        public InventoryService? Inventory
+        {
+            get; set;
+        }
+
+        public ReportingWorker? Reporting
+        {
+            get; set;
+        }
     }
 
     [SemanticGroup(Label = "Storage Tier", Kind = "group")]
     private sealed class StorageTier
     {
-        public OrdersDatabase? OrdersDatabase { get; set; }
-        public InventoryDatabase? InventoryDatabase { get; set; }
-        public OrdersCache? Cache { get; set; }
-        public EventBus? Bus { get; set; }
+        public OrdersDatabase? OrdersDatabase
+        {
+            get; set;
+        }
+
+        public InventoryDatabase? InventoryDatabase
+        {
+            get; set;
+        }
+
+        public OrdersCache? Cache
+        {
+            get; set;
+        }
+
+        public EventBus? Bus
+        {
+            get; set;
+        }
     }
 }

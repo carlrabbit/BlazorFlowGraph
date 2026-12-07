@@ -11,9 +11,10 @@ public partial class Incremental
 
     private void AddNode()
     {
-        var id = new NodeId($"node-{_nextId}");
+        NodeId id = new($"node-{_nextId}");
         var label = $"Node {_nextId}";
         var kind = NodeKinds[(_nextId - 1) % NodeKinds.Length];
+
         _nextId++;
 
         var newNodes = _snapshot.Nodes
@@ -21,13 +22,18 @@ public partial class Incremental
             .ToList();
 
         var newEdges = _snapshot.Edges.ToList();
+
         if (_snapshot.Nodes.Count > 0)
         {
             var sourceNode = _snapshot.Nodes[^1];
-            newEdges.Add(new GraphEdge(
-                new EdgeId($"e-{sourceNode.Id.Value}-{id.Value}"),
-                sourceNode.Id,
-                id));
+
+            newEdges.Add(
+                new GraphEdge(
+                    new EdgeId($"e-{sourceNode.Id.Value}-{id.Value}"),
+                    sourceNode.Id,
+                    id
+                )
+            );
         }
 
         _snapshot = new GraphSnapshot(_snapshot.Version + 1, newNodes, newEdges);
@@ -35,10 +41,14 @@ public partial class Incremental
 
     private void RemoveLastNode()
     {
-        if (_snapshot.Nodes.Count == 0) return;
+        if (_snapshot.Nodes.Count == 0)
+        {
+            return;
+        }
 
         var removedId = _snapshot.Nodes[^1].Id;
         var newNodes = _snapshot.Nodes.SkipLast(1).ToList();
+
         var newEdges = _snapshot.Edges
             .Where(e => e.SourceId != removedId && e.TargetId != removedId)
             .ToList();
@@ -54,9 +64,9 @@ public partial class Incremental
 
     private static GraphSnapshot CreateInitialSnapshot(int version)
     {
-        var gateway = new GraphNode(new NodeId("node-1"), "API Gateway", "gateway");
-        var service = new GraphNode(new NodeId("node-2"), "Orders Service", "service");
-        var datastore = new GraphNode(new NodeId("node-3"), "Orders DB", "datastore");
+        GraphNode gateway = new(new NodeId("node-1"), "API Gateway", "gateway");
+        GraphNode service = new(new NodeId("node-2"), "Orders Service", "service");
+        GraphNode datastore = new(new NodeId("node-3"), "Orders DB", "datastore");
 
         return new GraphSnapshot(
             version,
@@ -64,6 +74,7 @@ public partial class Incremental
             [
                 new GraphEdge(new EdgeId("e-node-1-node-2"), gateway.Id, service.Id, "routes"),
                 new GraphEdge(new EdgeId("e-node-2-node-3"), service.Id, datastore.Id, "writes"),
-            ]);
+            ]
+        );
     }
 }

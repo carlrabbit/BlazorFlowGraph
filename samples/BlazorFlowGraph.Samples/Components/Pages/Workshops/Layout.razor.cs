@@ -20,41 +20,58 @@ public partial class Layout
         string[] kinds = ["default", "service", "datastore", "gateway", "queue"];
 
         var nodes = Enumerable.Range(1, count)
-            .Select(i => new GraphNode(
-                new NodeId($"n{i}"),
-                $"Node {i}",
-                kinds[(i - 1) % kinds.Length]))
+            .Select(
+                i => new GraphNode(
+                    new NodeId($"n{i}"),
+                    $"Node {i}",
+                    kinds[(i - 1) % kinds.Length]
+                )
+            )
             .ToList();
 
         // Seed with _version for reproducibility within a session;
         // each click produces a different but stable topology.
-        var rng = new Random(_version);
-        var edges = new List<GraphEdge>();
+        Random rng = new(_version);
+        List<GraphEdge> edges = new();
+
         for (int i = 1; i < nodes.Count; i++)
         {
             var src = nodes[rng.Next(i)];
             var dst = nodes[i];
-            edges.Add(new GraphEdge(
-                new EdgeId($"e{i}"),
-                src.Id,
-                dst.Id));
+
+            edges.Add(
+                new GraphEdge(
+                    new EdgeId($"e{i}"),
+                    src.Id,
+                    dst.Id
+                )
+            );
         }
 
         // Optional groups: split nodes into two groups
-        var groups = new List<GraphGroup>();
+        List<GraphGroup> groups = new();
+
         if (_useGroups && count >= 2)
         {
             var mid = count / 2;
-            groups.Add(new GraphGroup(
-                new GroupId("g1"),
-                "Group A",
-                "group",
-                nodes.Take(mid).Select(n => n.Id).ToList()));
-            groups.Add(new GraphGroup(
-                new GroupId("g2"),
-                "Group B",
-                "group",
-                nodes.Skip(mid).Select(n => n.Id).ToList()));
+
+            groups.Add(
+                new GraphGroup(
+                    new GroupId("g1"),
+                    "Group A",
+                    "group",
+                    nodes.Take(mid).Select(n => n.Id).ToList()
+                )
+            );
+
+            groups.Add(
+                new GraphGroup(
+                    new GroupId("g2"),
+                    "Group B",
+                    "group",
+                    nodes.Skip(mid).Select(n => n.Id).ToList()
+                )
+            );
         }
 
         _snapshot = new GraphSnapshot(++_version, nodes, edges, groups.Count > 0 ? groups : null);

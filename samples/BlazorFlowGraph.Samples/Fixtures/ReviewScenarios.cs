@@ -12,7 +12,8 @@ public sealed record ReviewScenario(
     string Purpose,
     GraphSnapshot Snapshot,
     string LayoutStrategy,
-    string LayoutDirection);
+    string LayoutDirection
+);
 
 /// <summary>Sample-only review fixtures for the /scenarios/{id} live pages.</summary>
 public static class ReviewScenarios
@@ -20,7 +21,10 @@ public static class ReviewScenarios
     private const string Layered = "Layered";
     private const string LeftToRight = "LeftToRight";
 
-    public static IReadOnlyList<ReviewScenario> All { get; } =
+    public static IReadOnlyList<ReviewScenario> All
+    {
+        get;
+    } =
     [
         Linear(),
         Branching(),
@@ -48,9 +52,11 @@ public static class ReviewScenarios
                 Edge("ingest", "validate", "routes"),
                 Edge("validate", "store", "persists"),
                 Edge("store", "notify", "publishes"),
-            ]),
+            ]
+        ),
         Layered,
-        LeftToRight);
+        LeftToRight
+    );
 
     private static ReviewScenario Branching() => new(
         "branching",
@@ -73,9 +79,11 @@ public static class ReviewScenarios
                 Edge("orders", "settlement", "charges"),
                 Edge("inventory", "settlement", "reserves"),
                 Edge("settlement", "export", "emits"),
-            ]),
+            ]
+        ),
         Layered,
-        LeftToRight);
+        LeftToRight
+    );
 
     private static ReviewScenario Grouped() => new(
         "grouped",
@@ -100,13 +108,23 @@ public static class ReviewScenarios
             ],
             Groups:
             [
-                new GraphGroup(new GroupId("application"), "Application", "group",
-                    [new NodeId("front-door"), new NodeId("planner"), new NodeId("executor")]),
-                new GraphGroup(new GroupId("storage"), "Storage", "group",
-                    [new NodeId("warehouse"), new NodeId("audit")]),
-            ]),
+                new GraphGroup(
+                    new GroupId("application"),
+                    "Application",
+                    "group",
+                    [new NodeId("front-door"), new NodeId("planner"), new NodeId("executor")]
+                ),
+                new GraphGroup(
+                    new GroupId("storage"),
+                    "Storage",
+                    "group",
+                    [new NodeId("warehouse"), new NodeId("audit")]
+                ),
+            ]
+        ),
         Layered,
-        LeftToRight);
+        LeftToRight
+    );
 
     private static ReviewScenario SupportingInputs() => new(
         "supporting-inputs",
@@ -138,12 +156,22 @@ public static class ReviewScenarios
                 Edge("rules", "transform", "context"),
                 Edge("reference", "aggregate", "context"),
                 Edge("export", "metrics", "context"),
-            ]),
+            ]
+        ),
         Layered,
-        LeftToRight);
+        LeftToRight
+    );
 
-    private static GraphNode Node(string id, string label, string kind) => new(new NodeId(id), label, kind);
+    private static GraphNode Node(
+        string id,
+        string label,
+        string kind
+    ) => new(new NodeId(id), label, kind);
 
-    private static GraphEdge Edge(string source, string target, string label) =>
+    private static GraphEdge Edge(
+        string source,
+        string target,
+        string label
+    ) =>
         new(new EdgeId($"e-{source}-{target}"), new NodeId(source), new NodeId(target), label);
 }

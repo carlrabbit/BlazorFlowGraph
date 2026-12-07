@@ -6,6 +6,7 @@ using BlazorFlowGraph.Projection;
 var builder = WebApplication.CreateBuilder(args);
 
 const string DefaultUrl = "http://127.0.0.1:5100";
+
 if (builder.Configuration["urls"] is null)
 {
     builder.WebHost.UseUrls(DefaultUrl);
