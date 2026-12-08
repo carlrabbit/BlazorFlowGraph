@@ -1,0 +1,66 @@
+<PageTitle>@Title · BlazorFlowGraph samples</PageTitle>
+
+<header class="sample-header" data-testid="sample-header">
+    @if (!IsGallery)
+    {
+        <a
+            class="back-link"
+            href="/"
+            data-enhance-nav="false"
+            data-testid="back-to-gallery">← Gallery</a>
+    }
+    <h1>@Title</h1>
+    <p class="sample-purpose" data-testid="sample-purpose">@Purpose</p>
+    @if (RenderPathLabel is not null)
+    {
+        <span
+            class="render-path render-path-@RenderPathKey"
+            data-testid="render-path"
+            data-render-path="@RenderPathKey">@RenderPathLabel</span>
+    }
+</header>
+
+<main class="sample-content" data-testid="sample-content">
+    @ChildContent
+</main>
+
+@code
+{
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = string.Empty;
+
+    [Parameter]
+    public string Purpose { get; set; } = string.Empty;
+
+    [Parameter]
+    public bool IsGallery
+    {
+        get; set;
+    }
+
+    [Parameter]
+    public RenderPath? RenderPath
+    {
+        get; set;
+    }
+
+    [Parameter]
+    public RenderFragment? ChildContent
+    {
+        get; set;
+    }
+
+    private string? RenderPathKey => RenderPath switch
+    {
+        Components.RenderPath.LiveGraph => "live",
+        Components.RenderPath.StaticPreview => "static",
+        _ => null,
+    };
+
+    private string? RenderPathLabel => RenderPath switch
+    {
+        Components.RenderPath.LiveGraph => "Live graph · Interactive Server DataflowGraph",
+        Components.RenderPath.StaticPreview => "Static themed SVG preview · renderSnapshotToSvg (not a live graph)",
+        _ => null,
+    };
+}

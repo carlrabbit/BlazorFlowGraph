@@ -1,109 +1,43 @@
 # Samples
 
-This repository contains the sample applications registered in samples/SAMPLES.json under `/samples`. They are intended to show focused slices of the BlazorFlowGraph stack rather than a single end-to-end demo application.
+This repository has one sample application: `samples/BlazorFlowGraph.Samples`. It is a single Blazor Web App using Interactive Server rendering per page, and it replaces the former multi-project sample set and its port registry.
 
-## Running all samples
+## Running the sample host
 
-Run every registered sample with one command from the repository root:
+From the repository root in PowerShell 7:
 
 ```powershell
-pwsh -File eng/samples.ps1            # foreground; Ctrl+C stops the samples this run started
-pwsh -File eng/samples.ps1 -Detach   # background; stop with -Stop
-pwsh -File eng/samples.ps1 -Stop     # stops only the detached samples this launcher recorded
-pwsh -File eng/samples.ps1 -DryRun   # validates the registry and prints the plan
+pwsh -File eng/samples.ps1            # restores, builds, then runs the host in the foreground; Ctrl+C stops it
+pwsh -File eng/samples.ps1 -DryRun    # prints the restore/build/run plan and URL without changing anything
 ```
 
-Samples bind to `127.0.0.1` on their registry ports. The registry `samples/SAMPLES.json` is authoritative; the sample index is at `http://127.0.0.1:5100/`. Details: [samples engineering](docs/engineering/samples.md).
+The host listens only on loopback at **http://127.0.0.1:5100/**. If port 5100 is already in use, the launcher fails and leaves the existing listener alone.
 
-## Sample index
+## Routes
 
-| Sample | Purpose | Topic | Port | Run command |
-| --- | --- | --- | --- | --- |
-| `SampleIndex` | Registry-driven index linking to every sample. | Workspace discovery and launch | `5100` | `dotnet run --project samples/SampleIndex/SampleIndex.csproj --launch-profile Sample` |
-| `MinimalViewer` | Smallest possible hosted graph viewer with a static snapshot. | Blazor hosting + graph rendering | `5101` | `dotnet run --project samples/MinimalViewer/MinimalViewer.csproj --launch-profile Sample` |
-| `IncrementalUpdates` | Shows the graph evolving across snapshot versions. | Diff-based reconciliation | `5102` | `dotnet run --project samples/IncrementalUpdates/IncrementalUpdates.csproj --launch-profile Sample` |
-| `LayoutPlayground` | Lets you vary graph size and optional grouping. | Layout stability and grouping | `5103` | `dotnet run --project samples/LayoutPlayground/LayoutPlayground.csproj --launch-profile Sample` |
-| `LargeGraphStress` | Generates larger synthetic graphs with density and seed controls. | Scale and performance exploration | `5104` | `dotnet run --project samples/LargeGraphStress/LargeGraphStress.csproj --launch-profile Sample` |
-| `SemanticAnnotations` | Projects annotated CLR objects into a graph. | Semantic modeling and reflection-based projection | `5105` | `dotnet run --project samples/SemanticAnnotations/SemanticAnnotations.csproj --launch-profile Sample` |
-| `VisualIdentityWorkshop` | Experimental theme iteration | Visual design | `5106` | `dotnet run --project samples/VisualIdentityWorkshop/VisualIdentityWorkshop.csproj --launch-profile Sample` |
+The gallery at `/` links to every page with ordinary full-document navigation.
 
-## MinimalViewer
+| Category | Route | Content | Render path |
+| --- | --- | --- | --- |
+| Examples | `/examples/minimal` | Six-node minimal viewer | Live graph |
+| Examples | `/examples/incremental` | Add, remove and reset a graph | Live graph |
+| Examples | `/examples/semantic` | Annotated CLR model projection with inspection | Live graph |
+| Scenarios | `/scenarios/{id}` | Reproducible review fixtures (`linear`, `branching`, `grouped`, `supporting-inputs`) | Live graph |
+| Workshops | `/workshops/layout` | Node count, groups and regenerate | Live graph |
+| Workshops | `/workshops/stress` | Seeded synthetic graph generator | Live graph |
+| Workshops | `/workshops/theme` | Experimental theme editor with nine preview cards | Static themed SVG preview |
 
-**Purpose:** demonstrate the thinnest useful Blazor integration for rendering a graph snapshot.
+The theme workshop uses `renderSnapshotToSvg` with an explicit theme and visual state. Its cards are static previews, not live graphs, and the page labels them that way.
 
-**What it covers:** a static `GraphSnapshot`, basic node kinds, and the browser bundle hookup required to render the SVG graph.
+## Screenshot review pack
 
-![MinimalViewer screenshot](docs/images/minimal-viewer.png)
+`eng/screenshots.ps1` drives the host in a fresh Chromium session and writes an 18-image review pack to `artifacts/screenshots/<run-id>/`, with a `README.md` manifest. A complete run also writes `artifacts/screenshots/<run-id>.zip`. Generated images and archives are ignored by Git and are not committed.
 
-**Possible extensions**
+```powershell
+pwsh -File eng/screenshots.ps1                    # full pack
+pwsh -File eng/screenshots.ps1 -Scenario linear   # one scenario
+```
 
-- Replace the hard-coded snapshot with a semantic model projected through `IGraphProjector`.
-- Add overlays, style-token customization, or legends for node kinds.
-- Show how to persist viewport state between renders.
+The scenario IDs are `minimal`, `linear`, `branching`, `grouped`, `supporting-inputs`, `incremental`, `semantic`, `dense`, `path-context`, `diagnostics`, `themes`, `search-context`, `change-states` and `layout`. An unknown ID fails before anything starts. An incomplete run is marked `INCOMPLETE` in its manifest and exits nonzero with no ZIP.
 
-## IncrementalUpdates
-
-**Purpose:** demonstrate how versioned snapshots can add and remove nodes without rebuilding the hosting app.
-
-**What it covers:** incremental snapshot updates, stable node retention across versions, and visible graph growth/shrink behavior.
-
-![IncrementalUpdates screenshot](docs/images/incremental-updates.png)
-
-**Possible extensions**
-
-- Add scenario buttons for rename, rewire, and group membership updates.
-- Surface the generated diff operations beside the rendered graph.
-- Compare "small patch" updates with full graph replacement behavior.
-
-## LayoutPlayground
-
-**Purpose:** provide an interactive sandbox for trying different graph sizes and optional grouping.
-
-**What it covers:** regeneration of topologies, node-kind variety, group creation, and quick manual inspection of layout stability.
-
-![LayoutPlayground screenshot](docs/images/layout-playground.png)
-
-**Possible extensions**
-
-- Add selectable layout strategies once more providers exist.
-- Expose spacing, rank direction, and viewport diagnostics in the UI.
-- Add stress presets that reproduce specific layout edge cases.
-
-## LargeGraphStress
-
-**Purpose:** provide a runnable sample for testing how the renderer behaves with larger synthetic graphs.
-
-**What it covers:** generated node/edge counts, reproducible seeds, adjustable density, and fast regeneration for manual performance checks.
-
-![LargeGraphStress screenshot](docs/images/large-graph-stress.png)
-
-**Possible extensions**
-
-- Add viewport and frame-timing telemetry.
-- Add grouped synthetic graphs to stress group rendering as well as node counts.
-- Capture generation presets for "medium", "large", and "extreme" scenarios.
-
-## SemanticAnnotations
-
-**Purpose:** show how semantic domain objects decorated with `SemanticNode`, `SemanticEdge`, and `SemanticGroup` attributes become a projected graph.
-
-**What it covers:** reflection-based projection, optional semantic relationships, and group containers that become visual graph groups.
-
-![SemanticAnnotations screenshot](docs/images/semantic-annotations.png)
-
-**Possible extensions**
-
-- Show the annotated C# model and the projected snapshot side by side.
-- Add a richer domain example with more than one bounded context.
-- Demonstrate incremental re-projection from long-lived semantic objects.
-
-## Candidate topics for future samples
-
-- viewport culling and visible-graph debugging
-- search, filtering, and query-driven graph views
-- overlay badges, diagnostics, and style-token customization
-- persisted layout and viewport state across sessions
-- real-time updates from a SignalR or background processing feed
-- hierarchical groups and group expansion/collapse scenarios
-- diff inspection tooling that renders patch operations alongside the graph
-- layout-provider comparison once ELK-backed flows become first-class
+Details: [sample host and review](docs/specs/sample-host-and-review.md) and [samples engineering](docs/engineering/samples.md).

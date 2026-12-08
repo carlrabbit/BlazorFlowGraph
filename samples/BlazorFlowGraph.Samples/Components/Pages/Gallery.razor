@@ -1,0 +1,114 @@
+@page "/"
+
+<SampleShell
+    Title="BlazorFlowGraph samples"
+    Purpose="Local review host. Every page is a full document load; live graphs run on Interactive Server and themed previews are static SVG. Open a card to view it."
+    IsGallery="true">
+    <section class="gallery-section" data-testid="gallery-examples">
+        <h2>Examples</h2>
+        <div class="gallery-grid">
+            <a
+                class="gallery-card"
+                href="/examples/minimal"
+                data-enhance-nav="false"
+                data-testid="link-minimal">
+                <h3>Minimal viewer</h3>
+                <p>Six-node service graph from a static snapshot.</p>
+                <span class="render-path render-path-live">Live graph</span>
+            </a>
+            <a
+                class="gallery-card"
+                href="/examples/incremental"
+                data-enhance-nav="false"
+                data-testid="link-incremental">
+                <h3>Incremental updates</h3>
+                <p>Add, remove and reset nodes; each change is a new snapshot version.</p>
+                <span class="render-path render-path-live">Live graph</span>
+            </a>
+            <a
+                class="gallery-card"
+                href="/examples/semantic"
+                data-enhance-nav="false"
+                data-testid="link-semantic">
+                <h3>Semantic annotations</h3>
+                <p>CLR model objects annotated with semantic attributes, projected into a graph with inspection callbacks.</p>
+                <span class="render-path render-path-live">Live graph</span>
+            </a>
+        </div>
+    </section>
+
+    <section class="gallery-section" data-testid="gallery-scenarios">
+        <h2>Scenarios</h2>
+        <div class="gallery-grid">
+            <a
+                class="gallery-card"
+                href="/scenarios/linear"
+                data-enhance-nav="false"
+                data-testid="link-linear">
+                <h3>Linear dataflow</h3>
+                <p>Ingest, validate, store and notify in one chain.</p>
+                <span class="render-path render-path-live">Live graph</span>
+            </a>
+            <a
+                class="gallery-card"
+                href="/scenarios/branching"
+                data-enhance-nav="false"
+                data-testid="link-branching">
+                <h3>Branching dataflow</h3>
+                <p>Fan-out from a source, fan-in to settlement, then export.</p>
+                <span class="render-path render-path-live">Live graph</span>
+            </a>
+            <a
+                class="gallery-card"
+                href="/scenarios/grouped"
+                data-enhance-nav="false"
+                data-testid="link-grouped">
+                <h3>Grouped subsystems</h3>
+                <p>Two group boundaries with a crossing edge between them.</p>
+                <span class="render-path render-path-live">Live graph</span>
+            </a>
+            <a
+                class="gallery-card"
+                href="/scenarios/supporting-inputs"
+                data-enhance-nav="false"
+                data-testid="link-supporting-inputs">
+                <h3>Supporting inputs</h3>
+                <p>Primary flow edges with secondary context inputs and outputs.</p>
+                <span class="render-path render-path-live">Live graph</span>
+            </a>
+        </div>
+    </section>
+
+    <section class="gallery-section" data-testid="gallery-workshops">
+        <h2>Workshops</h2>
+        <div class="gallery-grid">
+            <a
+                class="gallery-card"
+                href="/workshops/layout"
+                data-enhance-nav="false"
+                data-testid="link-layout">
+                <h3>Layout playground</h3>
+                <p>Vary node count and groups; regenerate the topology.</p>
+                <span class="render-path render-path-live">Live graph</span>
+            </a>
+            <a
+                class="gallery-card"
+                href="/workshops/stress"
+                data-enhance-nav="false"
+                data-testid="link-stress">
+                <h3>Large graph stress</h3>
+                <p>Seeded synthetic graph with node count and density controls.</p>
+                <span class="render-path render-path-live">Live graph</span>
+            </a>
+            <a
+                class="gallery-card"
+                href="/workshops/theme"
+                data-enhance-nav="false"
+                data-testid="link-theme">
+                <h3>Visual identity workshop</h3>
+                <p>Edit theme drafts and compare nine representative scenario cards.</p>
+                <span class="render-path render-path-static">Static themed previews</span>
+            </a>
+        </div>
+    </section>
+</SampleShell>

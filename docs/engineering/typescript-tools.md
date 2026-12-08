@@ -25,8 +25,7 @@ tests/TypeScript/         TypeScript test packages
 
 ```sh
 bun install --frozen-lockfile          # install dependencies (via eng/restore.ps1)
-bun run check                          # Biome lint + format check
-bun run format                         # Biome format (write)
+bun run check                          # Biome lint + format check (read-only)
 bun run --cwd <package-path> build     # build a single package
 bun run --cwd <package-path> test      # test a single package
 bun run --cwd <package-path> typecheck # typecheck a single package
@@ -37,7 +36,7 @@ The `eng/` scripts orchestrate the full workspace:
 - `eng/build.ps1` calls `bun run --cwd <pkg> build` for each package in topological order
 - `eng/test.ps1` calls `bun run --cwd <pkg> test` for each package
 - `eng/check.ps1` calls `bun run check` (Biome) then `bun run --cwd <pkg> typecheck` for each source package
-- `eng/format.ps1` calls `bun run format`
+- Formatting is not a Bun script: `dotnet autoformat normalize` is the only mutating formatter (see [Windows command contract](windows-command-contract.md))
 
 ## Bundler: bun build
 
@@ -78,13 +77,12 @@ Source packages that co-locate test files alongside source code (e.g., `src/inde
 
 Biome handles linting and formatting for TypeScript, JavaScript, and JSON files.
 
-Key settings (`biome.json`):
-- Formatter: 2-space indent, 100-character line width
-- Linter: recommended rules, with `noNonNullAssertion` and `noDelete` disabled (intentional patterns with `exactOptionalPropertyTypes: true`)
-- Organize imports: enabled
-- Ignore: `dist/`, `node_modules/`, `artifacts/`, `.NET` build outputs, generated `wwwroot/js/`
+Biome `2.6.10` is the exact project-local dependency (`@biomejs/biome`), adopted through `dotnet autoformat init --biome`. `biome.json` is the Autoformat-managed Biome policy with project-owned exclusions:
+- Formatter: 4-space indent, 120-character line width, double quotes, trailing commas
+- Linter and assists: Autoformat's curated rule set and import organization
+- Excluded: Markdown (`.md`, `.mD`, `.Md`, `.MD`, `.markdown`), `.guide/`, `.guide-profile.json`, `dist/`, `node_modules/`, `artifacts/`, `bin/`, `obj/`, `coverage/`, `.tsbuildinfo`, `.agenttrace/`, Playwright outputs, generated `src/DotNet/**/wwwroot/js/`
 
-Run `bun run format` to apply formatting. Run `bun run check` to verify without changes.
+Formatting is applied only by `dotnet autoformat normalize`. Run `bun run check` to verify without changes.
 
 ## bunfig.toml: hoisted linker
 
@@ -119,4 +117,4 @@ Following the pnpm migration, Vite and Vitest were replaced with Bun-native bund
 
 Bun 1.3.x workspace filter (`bun run --filter <pattern>`) requires scripts to be stored in the lockfile, which this version does not support. The `eng/` scripts use `bun run --cwd <path> <script>` per-package instead.
 
-The root `package.json` only defines `check` and `format` scripts (Biome operations). Build, test, and typecheck are orchestrated exclusively through the `eng/` scripts.
+The root `package.json` only defines the `check` script (read-only Biome). Build, test, and typecheck are orchestrated exclusively through the `eng/` scripts.

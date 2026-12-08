@@ -1,14 +1,24 @@
 {
-  "extends": "../../../tsconfig.base.json",
-  "compilerOptions": {
-    "rootDir": "./src",
-    "outDir": "./dist"
-  },
-  "include": ["src"],
-  "references": [
-    { "path": "../../../src/TypeScript/packages/layout" },
-    { "path": "../../../src/TypeScript/packages/protocol" },
-    { "path": "../../../src/TypeScript/packages/runtime" },
-    { "path": "../../../src/TypeScript/packages/renderer-svg" }
-  ]
+    "extends": "../../../tsconfig.base.json",
+    "compilerOptions": {
+        "rootDir": "./src",
+        "outDir": "./dist"
+    },
+    "include": [
+        "src"
+    ],
+    "references": [
+        {
+            "path": "../../../src/TypeScript/packages/layout"
+        },
+        {
+            "path": "../../../src/TypeScript/packages/protocol"
+        },
+        {
+            "path": "../../../src/TypeScript/packages/runtime"
+        },
+        {
+            "path": "../../../src/TypeScript/packages/renderer-svg"
+        }
+    ]
 }

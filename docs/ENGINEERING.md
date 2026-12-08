@@ -15,8 +15,9 @@ Run commands from the repository root in PowerShell 7:
 ```powershell
 pwsh -File eng/restore.ps1
 pwsh -File eng/check.ps1        # fast local gate
-pwsh -File eng/e2e.ps1          # real Chromium against MinimalViewer (separate from check)
-pwsh -File eng/format.ps1       # explicit mutation; requires a clean committed checkpoint
+pwsh -File eng/e2e.ps1          # real Chromium against the sample host (separate from check)
+pwsh -File eng/screenshots.ps1  # explicit review screenshot pack (separate from check)
+dotnet autoformat normalize     # explicit mutation (integrated Autoformat); requires a clean committed checkpoint, no wrapper script
 pwsh -File eng/release-check.ps1 -Version 0.0.0-local   # non-publishing candidate qualification
 ```
 

@@ -7,58 +7,77 @@
 import type { GraphSnapshot } from "@dataflow-visualizer/protocol";
 
 /** Controls when layout is (re)computed. */
-export type LayoutPolicy =
-  | "Never"
-  | "Incremental"
-  | "Full"
-  | "GroupLocal"
-  | "Manual"
-  | "Local"
-  | "Frozen";
+export type LayoutPolicy = "Never" | "Incremental" | "Full" | "GroupLocal" | "Manual" | "Local" | "Frozen";
 
 /** Stable layout coordinates that persist across graph updates. */
 export interface PersistentLayoutState {
-  readonly nodePositions: ReadonlyMap<string, { x: number; y: number }>;
-  readonly policy: LayoutPolicy;
+    readonly nodePositions: ReadonlyMap<
+        string,
+        {
+            x: number;
+            y: number;
+        }
+    >;
+    readonly policy: LayoutPolicy;
 }
 
 export interface LayoutNode {
-  readonly id: string;
-  readonly x: number;
-  readonly y: number;
-  readonly width: number;
-  readonly height: number;
+    readonly id: string;
+    readonly x: number;
+    readonly y: number;
+    readonly width: number;
+    readonly height: number;
 }
 
 export interface LayoutEdge {
-  readonly id: string;
-  readonly sections: readonly LayoutSection[];
+    readonly id: string;
+    readonly sections: readonly LayoutSection[];
 }
 
 export interface LayoutSection {
-  readonly startPoint: { readonly x: number; readonly y: number };
-  readonly endPoint: { readonly x: number; readonly y: number };
+    readonly startPoint: {
+        readonly x: number;
+        readonly y: number;
+    };
+    readonly endPoint: {
+        readonly x: number;
+        readonly y: number;
+    };
 }
 
 export interface LayoutResult {
-  readonly nodes: ReadonlyMap<string, LayoutNode>;
-  readonly edges: ReadonlyMap<string, LayoutEdge>;
-  readonly width: number;
-  readonly height: number;
+    readonly nodes: ReadonlyMap<string, LayoutNode>;
+    readonly edges: ReadonlyMap<string, LayoutEdge>;
+    readonly width: number;
+    readonly height: number;
 }
 
 export interface LayoutOptions {
-  readonly strategy?: "Layered" | "Grid" | "ManualHints";
-  readonly direction?: "LeftToRight" | "TopToBottom";
-  readonly algorithm?: string;
-  readonly nodeWidth?: number;
-  readonly nodeHeight?: number;
-  readonly spacing?: number;
-  readonly hints?: Readonly<Record<string, { readonly x: number; readonly y: number }>>;
-  readonly previousNodePositions?: Readonly<
-    Record<string, { readonly x: number; readonly y: number }>
-  >;
-  readonly preserveExistingPositions?: boolean;
+    readonly strategy?: "Layered" | "Grid" | "ManualHints";
+    readonly direction?: "LeftToRight" | "TopToBottom";
+    readonly algorithm?: string;
+    readonly nodeWidth?: number;
+    readonly nodeHeight?: number;
+    readonly spacing?: number;
+    readonly hints?: Readonly<
+        Record<
+            string,
+            {
+                readonly x: number;
+                readonly y: number;
+            }
+        >
+    >;
+    readonly previousNodePositions?: Readonly<
+        Record<
+            string,
+            {
+                readonly x: number;
+                readonly y: number;
+            }
+        >
+    >;
+    readonly preserveExistingPositions?: boolean;
 }
 
 // ---------------------------------------------------------------------------
@@ -71,22 +90,22 @@ export interface LayoutOptions {
  * layout concerns from semantic and rendering concerns.
  */
 export interface LayoutGraphNode {
-  readonly id: string;
-  readonly width: number;
-  readonly height: number;
-  /** Optional group membership — used by hierarchical layouts. */
-  readonly groupId?: string;
+    readonly id: string;
+    readonly width: number;
+    readonly height: number;
+    /** Optional group membership — used by hierarchical layouts. */
+    readonly groupId?: string;
 }
 
 export interface LayoutGraphEdge {
-  readonly id: string;
-  readonly sourceId: string;
-  readonly targetId: string;
+    readonly id: string;
+    readonly sourceId: string;
+    readonly targetId: string;
 }
 
 export interface LayoutGraphGroup {
-  readonly id: string;
-  readonly childNodeIds: readonly string[];
+    readonly id: string;
+    readonly childNodeIds: readonly string[];
 }
 
 /**
@@ -94,34 +113,37 @@ export interface LayoutGraphGroup {
  * Build it from a GraphSnapshot or GraphDataState before passing to a LayoutProvider.
  */
 export interface LayoutGraph {
-  readonly nodes: readonly LayoutGraphNode[];
-  readonly edges: readonly LayoutGraphEdge[];
-  readonly groups: readonly LayoutGraphGroup[];
+    readonly nodes: readonly LayoutGraphNode[];
+    readonly edges: readonly LayoutGraphEdge[];
+    readonly groups: readonly LayoutGraphGroup[];
 }
 
 /** Builds a LayoutGraph from a GraphSnapshot. */
 export function buildLayoutGraph(
-  snapshot: GraphSnapshot,
-  options?: { nodeWidth?: number; nodeHeight?: number },
+    snapshot: GraphSnapshot,
+    options?: {
+        nodeWidth?: number;
+        nodeHeight?: number;
+    },
 ): LayoutGraph {
-  const nodeWidth = options?.nodeWidth ?? 120;
-  const nodeHeight = options?.nodeHeight ?? 40;
-  return {
-    nodes: snapshot.nodes.map((n) => ({
-      id: n.id,
-      width: nodeWidth,
-      height: nodeHeight,
-    })),
-    edges: snapshot.edges.map((e) => ({
-      id: e.id,
-      sourceId: e.sourceId,
-      targetId: e.targetId,
-    })),
-    groups: (snapshot.groups ?? []).map((g) => ({
-      id: g.id,
-      childNodeIds: g.childNodeIds,
-    })),
-  };
+    const nodeWidth = options?.nodeWidth ?? 120;
+    const nodeHeight = options?.nodeHeight ?? 40;
+    return {
+        nodes: snapshot.nodes.map((n) => ({
+            id: n.id,
+            width: nodeWidth,
+            height: nodeHeight,
+        })),
+        edges: snapshot.edges.map((e) => ({
+            id: e.id,
+            sourceId: e.sourceId,
+            targetId: e.targetId,
+        })),
+        groups: (snapshot.groups ?? []).map((g) => ({
+            id: g.id,
+            childNodeIds: g.childNodeIds,
+        })),
+    };
 }
 
 // ---------------------------------------------------------------------------
@@ -134,11 +156,11 @@ export function buildLayoutGraph(
  * can be integrated by implementing this interface.
  */
 export interface LayoutProvider {
-  /**
-   * Computes layout positions for the given LayoutGraph.
-   * Returns a Promise to support asynchronous layout engines (e.g. ELK WASM).
-   */
-  computeLayout(graph: LayoutGraph, options?: LayoutOptions): Promise<LayoutResult>;
+    /**
+     * Computes layout positions for the given LayoutGraph.
+     * Returns a Promise to support asynchronous layout engines (e.g. ELK WASM).
+     */
+    computeLayout(graph: LayoutGraph, options?: LayoutOptions): Promise<LayoutResult>;
 }
 
 // ---------------------------------------------------------------------------
@@ -150,70 +172,65 @@ export interface LayoutProvider {
  * This is the default layout engine; replace with ELK for production quality.
  */
 export class GridLayoutProvider implements LayoutProvider {
-  async computeLayout(graph: LayoutGraph, options?: LayoutOptions): Promise<LayoutResult> {
-    const {
-      nodeWidth = 120,
-      nodeHeight = 40,
-      spacing = 20,
-      direction = "LeftToRight",
-    } = options ?? {};
-    const cols = Math.max(1, Math.ceil(Math.sqrt(graph.nodes.length)));
+    async computeLayout(graph: LayoutGraph, options?: LayoutOptions): Promise<LayoutResult> {
+        const { nodeWidth = 120, nodeHeight = 40, spacing = 20, direction = "LeftToRight" } = options ?? {};
+        const cols = Math.max(1, Math.ceil(Math.sqrt(graph.nodes.length)));
 
-    const nodes = new Map<string, LayoutNode>(
-      graph.nodes.map((node, i) => [
-        node.id,
-        {
-          id: node.id,
-          x:
-            direction === "TopToBottom"
-              ? Math.floor(i / cols) * (nodeWidth + spacing)
-              : (i % cols) * (nodeWidth + spacing),
-          y:
-            direction === "TopToBottom"
-              ? (i % cols) * (nodeHeight + spacing)
-              : Math.floor(i / cols) * (nodeHeight + spacing),
-          width: node.width,
-          height: node.height,
-        },
-      ]),
-    );
+        const nodes = new Map<string, LayoutNode>(
+            graph.nodes.map((node, i) => [
+                node.id,
+                {
+                    id: node.id,
+                    x:
+                        direction === "TopToBottom"
+                            ? Math.floor(i / cols) * (nodeWidth + spacing)
+                            : (i % cols) * (nodeWidth + spacing),
+                    y:
+                        direction === "TopToBottom"
+                            ? (i % cols) * (nodeHeight + spacing)
+                            : Math.floor(i / cols) * (nodeHeight + spacing),
+                    width: node.width,
+                    height: node.height,
+                },
+            ]),
+        );
 
-    const edges = new Map<string, LayoutEdge>(
-      graph.edges.map((edge) => {
-        const source = nodes.get(edge.sourceId);
-        const target = nodes.get(edge.targetId);
-        return [
-          edge.id,
-          {
-            id: edge.id,
-            sections:
-              source != null && target != null
-                ? [
+        const edges = new Map<string, LayoutEdge>(
+            graph.edges.map((edge) => {
+                const source = nodes.get(edge.sourceId);
+                const target = nodes.get(edge.targetId);
+                return [
+                    edge.id,
                     {
-                      startPoint: {
-                        x: source.x + source.width / 2,
-                        y: source.y + source.height,
-                      },
-                      endPoint: {
-                        x: target.x + target.width / 2,
-                        y: target.y,
-                      },
+                        id: edge.id,
+                        sections:
+                            source != null && target != null
+                                ? [
+                                      {
+                                          startPoint: {
+                                              x: source.x + source.width / 2,
+                                              y: source.y + source.height,
+                                          },
+                                          endPoint: {
+                                              x: target.x + target.width / 2,
+                                              y: target.y,
+                                          },
+                                      },
+                                  ]
+                                : [],
                     },
-                  ]
-                : [],
-          },
-        ];
-      }),
-    );
+                ];
+            }),
+        );
 
-    const rows = Math.ceil(graph.nodes.length / cols);
-    return {
-      nodes,
-      edges,
-      width: cols * (nodeWidth + spacing),
-      height: Math.max(1, rows) * (nodeHeight + spacing),
-    };
-  }
+        const rows = Math.ceil(graph.nodes.length / cols);
+        return {
+            nodes,
+            edges,
+            width: cols * (nodeWidth + spacing),
+            height: Math.max(1, rows) * (nodeHeight + spacing),
+        };
+    }
 }
 
 /**
@@ -221,218 +238,247 @@ export class GridLayoutProvider implements LayoutProvider {
  * Replace with ELK integration for production use.
  */
 export function computeLayout(snapshot: GraphSnapshot, options: LayoutOptions = {}): LayoutResult {
-  const {
-    strategy = "Grid",
-    direction = "LeftToRight",
-    nodeWidth = 120,
-    nodeHeight = 40,
-    spacing = 20,
-    hints,
-    previousNodePositions,
-    preserveExistingPositions = false,
-  } = options;
-  const sortedNodes = [...snapshot.nodes].sort((a, b) => a.id.localeCompare(b.id));
-  const nodes =
-    strategy === "Layered"
-      ? computeLayeredNodePositions(sortedNodes, snapshot.edges, {
-          nodeWidth,
-          nodeHeight,
-          spacing,
-          direction,
-        })
-      : computeGridNodePositions(sortedNodes, { nodeWidth, nodeHeight, spacing, direction });
-  if (strategy === "ManualHints") {
-    for (const node of sortedNodes) {
-      const hint = hints?.[node.id];
-      if (hint != null) {
-        nodes.set(node.id, {
-          id: node.id,
-          x: Math.floor(hint.x),
-          y: Math.floor(hint.y),
-          width: nodeWidth,
-          height: nodeHeight,
-        });
-      }
+    const {
+        strategy = "Grid",
+        direction = "LeftToRight",
+        nodeWidth = 120,
+        nodeHeight = 40,
+        spacing = 20,
+        hints,
+        previousNodePositions,
+        preserveExistingPositions = false,
+    } = options;
+    const sortedNodes = [
+        ...snapshot.nodes,
+    ].sort((a, b) => a.id.localeCompare(b.id));
+    const nodes =
+        strategy === "Layered"
+            ? computeLayeredNodePositions(sortedNodes, snapshot.edges, {
+                  nodeWidth,
+                  nodeHeight,
+                  spacing,
+                  direction,
+              })
+            : computeGridNodePositions(sortedNodes, {
+                  nodeWidth,
+                  nodeHeight,
+                  spacing,
+                  direction,
+              });
+    if (strategy === "ManualHints") {
+        for (const node of sortedNodes) {
+            const hint = hints?.[node.id];
+            if (hint != null) {
+                nodes.set(node.id, {
+                    id: node.id,
+                    x: Math.floor(hint.x),
+                    y: Math.floor(hint.y),
+                    width: nodeWidth,
+                    height: nodeHeight,
+                });
+            }
+        }
     }
-  }
-  if (preserveExistingPositions) {
-    for (const node of sortedNodes) {
-      const previous = previousNodePositions?.[node.id];
-      if (previous != null) {
-        nodes.set(node.id, {
-          id: node.id,
-          x: Math.floor(previous.x),
-          y: Math.floor(previous.y),
-          width: nodeWidth,
-          height: nodeHeight,
-        });
-      }
+    if (preserveExistingPositions) {
+        for (const node of sortedNodes) {
+            const previous = previousNodePositions?.[node.id];
+            if (previous != null) {
+                nodes.set(node.id, {
+                    id: node.id,
+                    x: Math.floor(previous.x),
+                    y: Math.floor(previous.y),
+                    width: nodeWidth,
+                    height: nodeHeight,
+                });
+            }
+        }
     }
-  }
-  const edges = buildEdgeSections(snapshot, nodes);
+    const edges = buildEdgeSections(snapshot, nodes);
 
-  let maxX = 0;
-  let maxY = 0;
-  for (const node of nodes.values()) {
-    maxX = Math.max(maxX, node.x + node.width);
-    maxY = Math.max(maxY, node.y + node.height);
-  }
-  return {
-    nodes,
-    edges,
-    width: maxX + spacing,
-    height: maxY + spacing,
-  };
+    let maxX = 0;
+    let maxY = 0;
+    for (const node of nodes.values()) {
+        maxX = Math.max(maxX, node.x + node.width);
+        maxY = Math.max(maxY, node.y + node.height);
+    }
+    return {
+        nodes,
+        edges,
+        width: maxX + spacing,
+        height: maxY + spacing,
+    };
 }
 
 function computeGridNodePositions(
-  nodes: readonly { readonly id: string }[],
-  options: {
-    readonly nodeWidth: number;
-    readonly nodeHeight: number;
-    readonly spacing: number;
-    readonly direction: "LeftToRight" | "TopToBottom";
-  },
+    nodes: readonly {
+        readonly id: string;
+    }[],
+    options: {
+        readonly nodeWidth: number;
+        readonly nodeHeight: number;
+        readonly spacing: number;
+        readonly direction: "LeftToRight" | "TopToBottom";
+    },
 ): Map<string, LayoutNode> {
-  const { nodeWidth, nodeHeight, spacing, direction } = options;
-  const cols = Math.max(1, Math.ceil(Math.sqrt(nodes.length)));
-  return new Map<string, LayoutNode>(
-    nodes.map((node, i) => [
-      node.id,
-      {
-        id: node.id,
-        x:
-          direction === "TopToBottom"
-            ? Math.floor(i / cols) * (nodeWidth + spacing)
-            : (i % cols) * (nodeWidth + spacing),
-        y:
-          direction === "TopToBottom"
-            ? (i % cols) * (nodeHeight + spacing)
-            : Math.floor(i / cols) * (nodeHeight + spacing),
-        width: nodeWidth,
-        height: nodeHeight,
-      },
-    ]),
-  );
+    const { nodeWidth, nodeHeight, spacing, direction } = options;
+    const cols = Math.max(1, Math.ceil(Math.sqrt(nodes.length)));
+    return new Map<string, LayoutNode>(
+        nodes.map((node, i) => [
+            node.id,
+            {
+                id: node.id,
+                x:
+                    direction === "TopToBottom"
+                        ? Math.floor(i / cols) * (nodeWidth + spacing)
+                        : (i % cols) * (nodeWidth + spacing),
+                y:
+                    direction === "TopToBottom"
+                        ? (i % cols) * (nodeHeight + spacing)
+                        : Math.floor(i / cols) * (nodeHeight + spacing),
+                width: nodeWidth,
+                height: nodeHeight,
+            },
+        ]),
+    );
 }
 
 function computeLayeredNodePositions(
-  nodes: readonly { readonly id: string }[],
-  edges: readonly { readonly sourceId: string; readonly targetId: string }[],
-  options: {
-    readonly nodeWidth: number;
-    readonly nodeHeight: number;
-    readonly spacing: number;
-    readonly direction: "LeftToRight" | "TopToBottom";
-  },
+    nodes: readonly {
+        readonly id: string;
+    }[],
+    edges: readonly {
+        readonly sourceId: string;
+        readonly targetId: string;
+    }[],
+    options: {
+        readonly nodeWidth: number;
+        readonly nodeHeight: number;
+        readonly spacing: number;
+        readonly direction: "LeftToRight" | "TopToBottom";
+    },
 ): Map<string, LayoutNode> {
-  const { nodeWidth, nodeHeight, spacing, direction } = options;
-  const inDegree = new Map<string, number>(nodes.map((n) => [n.id, 0]));
-  const outgoing = new Map<string, string[]>();
-  for (const edge of edges) {
-    if (!inDegree.has(edge.sourceId) || !inDegree.has(edge.targetId)) continue;
-    inDegree.set(edge.targetId, (inDegree.get(edge.targetId) ?? 0) + 1);
-    const bucket = outgoing.get(edge.sourceId);
-    if (bucket == null) {
-      outgoing.set(edge.sourceId, [edge.targetId]);
-    } else {
-      bucket.push(edge.targetId);
+    const { nodeWidth, nodeHeight, spacing, direction } = options;
+    const inDegree = new Map<string, number>(
+        nodes.map((n) => [
+            n.id,
+            0,
+        ]),
+    );
+    const outgoing = new Map<string, string[]>();
+    for (const edge of edges) {
+        if (!inDegree.has(edge.sourceId) || !inDegree.has(edge.targetId)) {
+            continue;
+        }
+        inDegree.set(edge.targetId, (inDegree.get(edge.targetId) ?? 0) + 1);
+        const bucket = outgoing.get(edge.sourceId);
+        if (bucket == null) {
+            outgoing.set(edge.sourceId, [
+                edge.targetId,
+            ]);
+        } else {
+            bucket.push(edge.targetId);
+        }
     }
-  }
 
-  const queue = [...nodes.map((n) => n.id).filter((id) => (inDegree.get(id) ?? 0) === 0)].sort();
-  let queueIndex = 0;
-  const layerById = new Map<string, number>(nodes.map((n) => [n.id, 0]));
-  const processed = new Set<string>();
-  while (queueIndex < queue.length) {
-    const current = queue[queueIndex];
-    queueIndex += 1;
-    if (current == null) break;
-    processed.add(current);
-    const currentLayer = layerById.get(current) ?? 0;
-    const targets = [...(outgoing.get(current) ?? [])].sort();
-    for (const target of targets) {
-      layerById.set(target, Math.max(layerById.get(target) ?? 0, currentLayer + 1));
-      inDegree.set(target, (inDegree.get(target) ?? 1) - 1);
-      if ((inDegree.get(target) ?? 0) === 0) {
-        queue.push(target);
-        queue.sort();
-      }
+    const queue = [
+        ...nodes.map((n) => n.id).filter((id) => (inDegree.get(id) ?? 0) === 0),
+    ].sort();
+    let queueIndex = 0;
+    const layerById = new Map<string, number>(
+        nodes.map((n) => [
+            n.id,
+            0,
+        ]),
+    );
+    const processed = new Set<string>();
+    while (queueIndex < queue.length) {
+        const current = queue[queueIndex];
+        queueIndex += 1;
+        if (current == null) {
+            break;
+        }
+        processed.add(current);
+        const currentLayer = layerById.get(current) ?? 0;
+        const targets = [
+            ...(outgoing.get(current) ?? []),
+        ].sort();
+        for (const target of targets) {
+            layerById.set(target, Math.max(layerById.get(target) ?? 0, currentLayer + 1));
+            inDegree.set(target, (inDegree.get(target) ?? 1) - 1);
+            if ((inDegree.get(target) ?? 0) === 0) {
+                queue.push(target);
+                queue.sort();
+            }
+        }
     }
-  }
-  for (const node of nodes) {
-    if (!processed.has(node.id)) {
-      layerById.set(node.id, 0);
+    for (const node of nodes) {
+        if (!processed.has(node.id)) {
+            layerById.set(node.id, 0);
+        }
     }
-  }
 
-  const layers = new Map<number, string[]>();
-  for (const node of nodes) {
-    const layer = layerById.get(node.id) ?? 0;
-    const bucket = layers.get(layer);
-    if (bucket == null) {
-      layers.set(layer, [node.id]);
-    } else {
-      bucket.push(node.id);
+    const layers = new Map<number, string[]>();
+    for (const node of nodes) {
+        const layer = layerById.get(node.id) ?? 0;
+        const bucket = layers.get(layer);
+        if (bucket == null) {
+            layers.set(layer, [
+                node.id,
+            ]);
+        } else {
+            bucket.push(node.id);
+        }
     }
-  }
-  for (const bucket of layers.values()) {
-    bucket.sort();
-  }
-  const sortedLayers = [...layers.keys()].sort((a, b) => a - b);
-  const positions = new Map<string, LayoutNode>();
-  for (const layer of sortedLayers) {
-    const bucket = layers.get(layer) ?? [];
-    bucket.forEach((id, index) => {
-      positions.set(id, {
-        id,
-        x:
-          direction === "LeftToRight"
-            ? layer * (nodeWidth + spacing)
-            : index * (nodeWidth + spacing),
-        y:
-          direction === "LeftToRight"
-            ? index * (nodeHeight + spacing)
-            : layer * (nodeHeight + spacing),
-        width: nodeWidth,
-        height: nodeHeight,
-      });
-    });
-  }
-  return positions;
+    for (const bucket of layers.values()) {
+        bucket.sort();
+    }
+    const sortedLayers = [
+        ...layers.keys(),
+    ].sort((a, b) => a - b);
+    const positions = new Map<string, LayoutNode>();
+    for (const layer of sortedLayers) {
+        const bucket = layers.get(layer) ?? [];
+        bucket.forEach((id, index) => {
+            positions.set(id, {
+                id,
+                x: direction === "LeftToRight" ? layer * (nodeWidth + spacing) : index * (nodeWidth + spacing),
+                y: direction === "LeftToRight" ? index * (nodeHeight + spacing) : layer * (nodeHeight + spacing),
+                width: nodeWidth,
+                height: nodeHeight,
+            });
+        });
+    }
+    return positions;
 }
 
-function buildEdgeSections(
-  snapshot: GraphSnapshot,
-  nodes: ReadonlyMap<string, LayoutNode>,
-): Map<string, LayoutEdge> {
-  return new Map<string, LayoutEdge>(
-    snapshot.edges.map((edge) => {
-      const source = nodes.get(edge.sourceId);
-      const target = nodes.get(edge.targetId);
-      return [
-        edge.id,
-        {
-          id: edge.id,
-          sections:
-            source != null && target != null
-              ? [
-                  {
-                    startPoint: {
-                      x: source.x + source.width / 2,
-                      y: source.y + source.height,
-                    },
-                    endPoint: {
-                      x: target.x + target.width / 2,
-                      y: target.y,
-                    },
-                  },
-                ]
-              : [],
-        },
-      ];
-    }),
-  );
+function buildEdgeSections(snapshot: GraphSnapshot, nodes: ReadonlyMap<string, LayoutNode>): Map<string, LayoutEdge> {
+    return new Map<string, LayoutEdge>(
+        snapshot.edges.map((edge) => {
+            const source = nodes.get(edge.sourceId);
+            const target = nodes.get(edge.targetId);
+            return [
+                edge.id,
+                {
+                    id: edge.id,
+                    sections:
+                        source != null && target != null
+                            ? [
+                                  {
+                                      startPoint: {
+                                          x: source.x + source.width / 2,
+                                          y: source.y + source.height,
+                                      },
+                                      endPoint: {
+                                          x: target.x + target.width / 2,
+                                          y: target.y,
+                                      },
+                                  },
+                              ]
+                            : [],
+                },
+            ];
+        }),
+    );
 }
 
 // ---------------------------------------------------------------------------
@@ -445,33 +491,39 @@ function buildEdgeSections(
  * into the compiled output while preserving type-safe call sites.
  */
 interface ElkInstance {
-  layout(graph: unknown): Promise<ElkLayoutResult>;
+    layout(graph: unknown): Promise<ElkLayoutResult>;
 }
 
 /** Minimal subset of the ELK layout result used by ElkLayoutProvider. */
 interface ElkLayoutResult {
-  children?: Array<{
-    id: string;
-    x?: number;
-    y?: number;
-    width?: number;
-    height?: number;
-  }>;
-  edges?: Array<{
-    id: string;
-    sections?: Array<{
-      startPoint: { x: number; y: number };
-      endPoint: { x: number; y: number };
+    children?: Array<{
+        id: string;
+        x?: number;
+        y?: number;
+        width?: number;
+        height?: number;
     }>;
-  }>;
+    edges?: Array<{
+        id: string;
+        sections?: Array<{
+            startPoint: {
+                x: number;
+                y: number;
+            };
+            endPoint: {
+                x: number;
+                y: number;
+            };
+        }>;
+    }>;
 }
 
 /** Lazily constructs an ELK instance from the elkjs dynamic import. */
 async function createElkInstance(): Promise<ElkInstance> {
-  const mod = await import("elkjs/lib/elk.bundled.js");
-  // elkjs exports its constructor as the default export.
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-call
-  return new (mod.default as new () => ElkInstance)();
+    const mod = await import("elkjs/lib/elk.bundled.js");
+    // elkjs exports its constructor as the default export.
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-call
+    return new (mod.default as new () => ElkInstance)();
 }
 
 /**
@@ -491,95 +543,108 @@ async function createElkInstance(): Promise<ElkInstance> {
  * ```
  */
 export class ElkLayoutProvider implements LayoutProvider {
-  private readonly defaultAlgorithm: string;
-  private elkInstance: ElkInstance | null = null;
+    private readonly defaultAlgorithm: string;
+    private elkInstance: ElkInstance | null = null;
 
-  constructor(options?: { algorithm?: string }) {
-    this.defaultAlgorithm = options?.algorithm ?? "layered";
-  }
-
-  private async getElk(): Promise<ElkInstance> {
-    if (this.elkInstance == null) {
-      // Dynamic import keeps elkjs out of the module graph unless this
-      // provider is actually instantiated, supporting tree-shaking for
-      // consumers that only use GridLayoutProvider.
-      this.elkInstance = await createElkInstance();
-    }
-    return this.elkInstance;
-  }
-
-  async computeLayout(graph: LayoutGraph, options?: LayoutOptions): Promise<LayoutResult> {
-    const nodeWidth = options?.nodeWidth ?? 120;
-    const nodeHeight = options?.nodeHeight ?? 40;
-    const spacing = options?.spacing ?? 20;
-    const algorithm = options?.algorithm ?? this.defaultAlgorithm;
-
-    // Build ELK graph input
-    const elkGraph = {
-      id: "root",
-      layoutOptions: {
-        "elk.algorithm": algorithm,
-        "elk.spacing.nodeNode": String(spacing),
-        "elk.padding": `[top=${spacing},left=${spacing},bottom=${spacing},right=${spacing}]`,
-      },
-      children: graph.nodes.map((n) => ({
-        id: n.id,
-        width: n.width ?? nodeWidth,
-        height: n.height ?? nodeHeight,
-      })),
-      edges: graph.edges.map((e) => ({
-        id: e.id,
-        sources: [e.sourceId],
-        targets: [e.targetId],
-      })),
-    };
-
-    let laid: ElkLayoutResult;
-    try {
-      const elk = await this.getElk();
-      laid = await elk.layout(elkGraph);
-    } catch {
-      // Fall back to grid layout if ELK fails (e.g. in test environments without WASM)
-      const fallback = new GridLayoutProvider();
-      return fallback.computeLayout(graph, options);
+    constructor(options?: {
+        algorithm?: string;
+    }) {
+        this.defaultAlgorithm = options?.algorithm ?? "layered";
     }
 
-    // Build node positions map from ELK output
-    const nodes = new Map<string, LayoutNode>();
-    for (const child of laid.children ?? []) {
-      nodes.set(child.id, {
-        id: child.id,
-        x: Math.floor(child.x ?? 0),
-        y: Math.floor(child.y ?? 0),
-        width: Math.floor(child.width ?? nodeWidth),
-        height: Math.floor(child.height ?? nodeHeight),
-      });
+    private async getElk(): Promise<ElkInstance> {
+        if (this.elkInstance == null) {
+            // Dynamic import keeps elkjs out of the module graph unless this
+            // provider is actually instantiated, supporting tree-shaking for
+            // consumers that only use GridLayoutProvider.
+            this.elkInstance = await createElkInstance();
+        }
+        return this.elkInstance;
     }
 
-    // Build edge sections map from ELK output
-    const edges = new Map<string, LayoutEdge>();
-    for (const elkEdge of laid.edges ?? []) {
-      const section = elkEdge.sections?.[0];
-      edges.set(elkEdge.id, {
-        id: elkEdge.id,
-        sections:
-          section != null ? [{ startPoint: section.startPoint, endPoint: section.endPoint }] : [],
-      });
-    }
+    async computeLayout(graph: LayoutGraph, options?: LayoutOptions): Promise<LayoutResult> {
+        const nodeWidth = options?.nodeWidth ?? 120;
+        const nodeHeight = options?.nodeHeight ?? 40;
+        const spacing = options?.spacing ?? 20;
+        const algorithm = options?.algorithm ?? this.defaultAlgorithm;
 
-    // Compute overall canvas dimensions from positioned nodes
-    let maxX = 0;
-    let maxY = 0;
-    for (const n of nodes.values()) {
-      maxX = Math.max(maxX, n.x + n.width);
-      maxY = Math.max(maxY, n.y + n.height);
-    }
+        // Build ELK graph input
+        const elkGraph = {
+            id: "root",
+            layoutOptions: {
+                "elk.algorithm": algorithm,
+                "elk.spacing.nodeNode": String(spacing),
+                "elk.padding": `[top=${spacing},left=${spacing},bottom=${spacing},right=${spacing}]`,
+            },
+            children: graph.nodes.map((n) => ({
+                id: n.id,
+                width: n.width ?? nodeWidth,
+                height: n.height ?? nodeHeight,
+            })),
+            edges: graph.edges.map((e) => ({
+                id: e.id,
+                sources: [
+                    e.sourceId,
+                ],
+                targets: [
+                    e.targetId,
+                ],
+            })),
+        };
 
-    return {
-      nodes,
-      edges,
-      width: maxX + spacing,
-      height: maxY + spacing,
-    };
-  }
+        let laid: ElkLayoutResult;
+        try {
+            const elk = await this.getElk();
+            laid = await elk.layout(elkGraph);
+        } catch {
+            // Fall back to grid layout if ELK fails (e.g. in test environments without WASM)
+            const fallback = new GridLayoutProvider();
+            return fallback.computeLayout(graph, options);
+        }
+
+        // Build node positions map from ELK output
+        const nodes = new Map<string, LayoutNode>();
+        for (const child of laid.children ?? []) {
+            nodes.set(child.id, {
+                id: child.id,
+                x: Math.floor(child.x ?? 0),
+                y: Math.floor(child.y ?? 0),
+                width: Math.floor(child.width ?? nodeWidth),
+                height: Math.floor(child.height ?? nodeHeight),
+            });
+        }
+
+        // Build edge sections map from ELK output
+        const edges = new Map<string, LayoutEdge>();
+        for (const elkEdge of laid.edges ?? []) {
+            const section = elkEdge.sections?.[0];
+            edges.set(elkEdge.id, {
+                id: elkEdge.id,
+                sections:
+                    section != null
+                        ? [
+                              {
+                                  startPoint: section.startPoint,
+                                  endPoint: section.endPoint,
+                              },
+                          ]
+                        : [],
+            });
+        }
+
+        // Compute overall canvas dimensions from positioned nodes
+        let maxX = 0;
+        let maxY = 0;
+        for (const n of nodes.values()) {
+            maxX = Math.max(maxX, n.x + n.width);
+            maxY = Math.max(maxY, n.y + n.height);
+        }
+
+        return {
+            nodes,
+            edges,
+            width: maxX + spacing,
+            height: maxY + spacing,
+        };
+    }
 }

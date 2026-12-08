@@ -1,27 +1,27 @@
 {
-  "name": "@dataflow-visualizer/runtime",
-  "version": "0.1.0",
-  "private": true,
-  "description": "Reconciliation engine and graph state runtime",
-  "type": "module",
-  "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
-  "exports": {
-    ".": {
-      "import": "./dist/index.js",
-      "types": "./dist/index.d.ts"
+    "name": "@dataflow-visualizer/runtime",
+    "version": "0.1.0",
+    "private": true,
+    "description": "Reconciliation engine and graph state runtime",
+    "type": "module",
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+        ".": {
+            "import": "./dist/index.js",
+            "types": "./dist/index.d.ts"
+        }
+    },
+    "scripts": {
+        "build": "bun build src/index.ts --outdir dist --target browser --format esm --sourcemap=external -e @dataflow-visualizer/protocol && tsc -p tsconfig.json --emitDeclarationOnly",
+        "typecheck": "tsc -p tsconfig.json --noEmit",
+        "test": "bun test --pass-with-no-tests src/",
+        "test:watch": "bun test --watch src/"
+    },
+    "dependencies": {
+        "@dataflow-visualizer/protocol": "workspace:*"
+    },
+    "devDependencies": {
+        "typescript": "^5.8.3"
     }
-  },
-  "scripts": {
-    "build": "bun build src/index.ts --outdir dist --target browser --format esm --sourcemap=external -e @dataflow-visualizer/protocol && tsc -p tsconfig.json --emitDeclarationOnly",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "bun test --pass-with-no-tests src/",
-    "test:watch": "bun test --watch src/"
-  },
-  "dependencies": {
-    "@dataflow-visualizer/protocol": "workspace:*"
-  },
-  "devDependencies": {
-    "typescript": "^5.8.3"
-  }
 }

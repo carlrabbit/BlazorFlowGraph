@@ -1,0 +1,52 @@
+@page "/workshops/layout"
+@rendermode RenderMode.InteractiveServer
+
+<SampleShell
+    Title="Layout playground"
+    Purpose="Vary the node count and split nodes into two groups, then regenerate the topology. The seed follows the graph version, so each regeneration is stable but different."
+    RenderPath="RenderPath.LiveGraph">
+    <div class="controls">
+        <label>
+            Nodes:
+            <input
+                type="number"
+                min="1"
+                max="50"
+                data-testid="layout-node-count"
+                @bind="_nodeCount"
+                @bind:event="oninput" />
+        </label>
+        <label>
+            <input
+                type="checkbox"
+                data-testid="layout-groups"
+                @bind="_useGroups" />
+            Groups
+        </label>
+        <button data-testid="layout-regenerate" @onclick="Regenerate">Regenerate</button>
+        <span
+            class="hint"
+            data-testid="layout-status"
+            data-version="@_snapshot?.Version"
+            data-node-count="@(_snapshot?.Nodes.Count ?? 0)">
+            Graph version: @_snapshot?.Version &bull; Nodes: @(_snapshot?.Nodes.Count ?? 0)
+        </span>
+    </div>
+
+    <div class="graph-region" data-testid="graph-region">
+        <DataflowGraph
+            Snapshot="@_snapshot"
+            Width="960"
+            Height="540" />
+    </div>
+
+    @if (_snapshot?.Groups?.Count > 0)
+    {
+        <div
+            class="hint"
+            style="margin-top:0.5rem"
+            data-testid="layout-groups-summary">
+            Groups: @string.Join(", ", _snapshot.Groups.Select(g => $"{g.Label} ({g.ChildNodeIds.Count} nodes)"))
+        </div>
+    }
+</SampleShell>

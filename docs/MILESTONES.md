@@ -9,5 +9,6 @@ Milestones define assigned scope and observable outcomes; specifications, archit
 | [M0010 Layout quality and path highlighting](milestones/0010-layout-quality-and-path-highlighting.md) | Implemented initial slice (recorded status) |
 | [M0011 Domain-aware flow layout](milestones/0011-domain-aware-flow-layout.md) | Proposed; reassess after migration |
 | [M0012 Windows-local development migration](milestones/M0012-windows-local-rebaseline.md) | Complete: all obligations evidenced, including the E2E gate after the operator-authorized user PATH correction |
+| [M0013 Unified sample host and screenshot-based review](milestones/M0013-unified-sample-host.md) | Complete; unified host, screenshot pack and integrated Autoformat/Biome adoption accepted |
 
 [Historical roadmap](../Milestones.md) records earlier intentions and implementation claims, not verified current readiness. Future roadmap follows Windows migration and actual product assessment. Lightweight tracking issues reference milestone paths rather than duplicate contracts.

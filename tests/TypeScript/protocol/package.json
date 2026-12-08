@@ -1,16 +1,16 @@
 {
-  "name": "@dataflow-visualizer/protocol-tests",
-  "version": "0.1.0",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "test": "bun test src/",
-    "test:watch": "bun test --watch src/"
-  },
-  "dependencies": {
-    "@dataflow-visualizer/protocol": "workspace:*"
-  },
-  "devDependencies": {
-    "typescript": "^5.8.3"
-  }
+    "name": "@dataflow-visualizer/protocol-tests",
+    "version": "0.1.0",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "test": "bun test src/",
+        "test:watch": "bun test --watch src/"
+    },
+    "dependencies": {
+        "@dataflow-visualizer/protocol": "workspace:*"
+    },
+    "devDependencies": {
+        "typescript": "^5.8.3"
+    }
 }

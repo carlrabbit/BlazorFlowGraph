@@ -1,0 +1,54 @@
+# Sample host and visual review
+
+M0013 target authority; implementation status is governed by the milestone. Replaces the old per-project port registry, sample index and concurrent launcher contracts. Existing M0012 behavior remains the executable baseline until migration.
+
+## Host and categories
+
+One non-packable .NET 10 Blazor Interactive Server project at samples/BlazorFlowGraph.Samples/BlazorFlowGraph.Samples.csproj, one HTTP loopback endpoint http://127.0.0.1:5100. Use a single application composition root, existing project references and shared service registration, app shell and browser bundle. No production hosting requirements. Gallery at / with simple category sections and local relative links. Route table:
+
+| Category | Route | Content |
+|---|---|---|
+| Examples | /examples/minimal | Existing six-node minimal viewer |
+| Examples | /examples/incremental | Existing add/remove/reset graph |
+| Examples | /examples/semantic | Existing annotated CLR projection and inspection callback |
+| Scenarios | /scenarios/{id} | Reproducible review fixtures (see below) |
+| Workshops | /workshops/layout | Existing count/groups/regenerate playground |
+| Workshops | /workshops/stress | Existing seeded stress generator and controls |
+| Workshops | /workshops/theme | Existing experimental theme editor and all nine preview cards |
+
+No internal route/port/CLI backward compatibility. Keep copyable examples simple, only necessary shared helpers. C# logic in .razor.cs, page-specific CSS in .razor.css or separate stylesheet, authored JS/TS separate from Razor. Shared shell styles: neutral light background #f8fafc, white panels, #0f172a text, muted #475569, system-ui, 16px spacing, simple header/title and return-to-gallery link; no dashboard chrome or library renderer restyling. Desktop screenshot viewport 1440x1000, graph region 1100x650 where practical, allow scroll for long workshop. Page title, scenario purpose and controls visible; no clipping imposed by shell. Preserve existing workshop edit/import/export/reset/theme controls and nine scenario cards; do not turn them into static screenshots.
+
+Current production bridge is a module singleton (receiveSnapshot/receiveDiff without container id); mount subscribes to shared state. Do not mount several independent live DataflowGraph instances at once, and do not silently change bridge architecture. Use ordinary full document navigation between sample routes (disable enhanced navigation for gallery/navigation links and do not use global interactive routing). A single live graph per page/circuit with fresh document state; verify navigation and direct refresh. Workshop uses static renderSnapshotToSvg with explicit theme and visual state, not the live mount. Keep workshop script route-local and initialize after root exists, with one execution per document; do not globally run an IIFE that exits before route is present. No private renderer patching, new product API or injection of simulated selection into live runtime. Keep state page/circuit-local; fixture data may be shared immutable, not mutable snapshots or controls.
+
+## Review scenarios and capture set
+
+Scenario IDs and named files below are binding; use stable IDs, explicit graph topology, seed, theme, layout strategy and action sequence. Use current renderer unchanged, report flaws rather than hiding them by cropping/repositioning or inventing unsupported functionality. Shared sample-only fixture definitions; reuse existing workshop scenarios rather than copying their token definitions. Scenarios are not a second full application or general DSL.
+
+| ID | Route and capture steps | Required image(s) |
+|---|---|---|
+| minimal | /examples/minimal; existing six-node graph, preserve Service A | minimal.png |
+| linear | /scenarios/linear; live graph Ingest -> Validate -> Store -> Notify, labels routes/persists/publishes, Layered LTR | linear.png |
+| branching | /scenarios/branching; live graph Source -> Orders and Inventory -> Settlement -> Export, Layered LTR | branching.png |
+| grouped | /scenarios/grouped; live graph Front Door -> Planner -> Executor -> Warehouse and Audit, two groups Application (first three) and Storage (last two), Layered LTR | grouped.png |
+| supporting-inputs | /scenarios/supporting-inputs; live graph A/B -> Normalize -> Transform -> Aggregate -> Export; Schema -> Normalize, Rules -> Transform, Reference -> Aggregate, Export -> Metrics. Label primary edges flow, secondary edges context; current Layered LTR, no domain-profile implementation | supporting-inputs.png |
+| incremental | /examples/incremental; initial Gateway -> Orders Service -> Orders DB, click Add Node once; verify node-4 and retained initial nodes | incremental-before.png, incremental-after.png |
+| semantic | /examples/semantic; existing annotated model initial state | semantic.png |
+| dense | /workshops/stress; existing generator, 180 nodes, density .020, seed 42, initial state | dense.png |
+| path-context | /workshops/theme; existing scenario 5 selected/focused dependency context, light draft | path-context.png |
+| diagnostics | /workshops/theme; existing scenario 7 warning/error, light draft | diagnostics.png |
+| themes | /workshops/theme; same existing scenario 5 under default-light-draft, default-dark-draft, high-contrast-draft, select each through actual UI | themes-light.png, themes-dark.png, themes-high-contrast.png |
+| search-context | /workshops/theme; existing scenario 4 matched/dimmed, light draft | search-context.png |
+| change-states | /workshops/theme; existing scenario 6 static change-state hints, light draft | change-states.png |
+| layout | /workshops/layout; existing initial 8 nodes, groups off, seed/version initial | layout.png |
+
+14 scenario IDs, 17 PNGs. Also capture gallery.png from / in full run (18 PNGs total; gallery is not a selectable scenario). The static workshop images are explicitly labeled static themed previews (not evidence of live selection/path traversal, live incremental changes, or theme integration). Add stable sample-only data-testid hooks for scenario/card/graph region, controls and expected state; no change to production API to expose test-only signals. Use actual SVG from current bundle in both paths. For workshop card capture use its full card at a useful width; preserve existing graph geometry, enlarge CSS card space if required without silently changing rendering inputs. Label actual clipping/overlap from graph as a finding, not a reason to fake a good image. Live pages capture visible viewport including header and graph; workshop captures card region with title. Do not use screenshot generation to implement visual design fixes.
+
+## Screenshot operation
+
+eng/screenshots.ps1 [-Scenario <id>] runs a fresh local Chromium session using existing tests/E2E Bun/Playwright dependencies, same prepared host as eng/e2e.ps1, no new browser/toolchain. Full capture default. Unknown scenario fails before starting host or modifying previous artifacts. Self-contained restore/build of root and sample project, fresh browser bundle, frozen E2E install, Chromium if required; Playwright webServer owns one host and rejects occupied port, no reuse of arbitrary existing app. Share small preparation logic with e2e; separate capture from ordinary E2E (separate Playwright config or explicit test match/script). No screenshots on normal check or default smoke. Use one browser process, one worker, fresh context/page per scenario (before/after within same page); viewport 1440x1000, device scale 1, reduced motion, fixed light browser color scheme (theme selector controls theme), fonts ready. Disable animations in Playwright screenshot call. Wait for actual expected SVG node ids/text/edge/group or visible workshop card and expected UI state, then wait for stable SVG geometry/markup over two consecutive animation frames/polls with bounded timeout (30s); no fixed sleep as sole readiness. Missing expected content or page error makes run fail, not a successful blank image. Dense scenario check actual nonempty SVG and expected node count or documented visible-count behavior; do not require all nodes visible if current culling. For incremental wait for node-4 and version advance; do not remount between captures. For workshop select value and verify actual card re-render / theme token change before capture; do not use three identical images as theme evidence. If actual product cannot render a specified state, capture available diagnostic image separately and record limitation; only planner may accept missing mandatory capture rather than inventing evidence.
+
+Output artifacts/screenshots/<run-id>/ (unique run directory, no overwrite or stale files), PNGs plus README.md manifest with commit SHA, dirty flag, command, viewport, scenario id, relative image path, route, render path, seed/layout/theme/state, expected content, status and concise observed issues. No per-image proof machinery; use one readable Markdown table with relative image links. On failure mark incomplete and exit nonzero; preserve partial diagnostics but never label failed run complete. On success create sibling artifacts/screenshots/<run-id>.zip of that directory for transfer. Ignore generated images/ZIP/report artifacts in Git; do not commit generated screenshots. Print absolute path and count/status. First full pack is a required milestone deliverable; operator can upload ZIP to planning chat for visual assessment. No automatic external upload, no fake sandbox link, no requirement to approve aesthetics. Provide actual local paths and archive size in completion note. No screenshot diff baselines, pixel threshold, benchmark, visual AI grader or review service.
+
+## Engineering
+
+eng/samples.ps1 is foreground-only, default loopback 5100, optional -DryRun prints actual restore/build/run sequence without mutation; remove -Detach/-Stop/-BindHost/-LogFile and registry machinery. Build fresh root bundle then restore/build sample and run one built host in foreground with explicit URL; own only launched process, Ctrl+C exits host, occupied port fails without killing listener. Prefer direct built DLL or dotnet run with no-launch-profile/no-build and native args; no PID files or taskkill supervisor. Add sample host to solution so build/check and Autoformat semantic context include it; preserve root TS-first build. Restore once through solution; avoid redundant builds if already included. eng/e2e.ps1 and screenshots.ps1 use same host path, port and actual bundle; E2E minimal test navigates /examples/minimal. eng/release-check.ps1 replaces obsolete registry calls with real single-host build via existing check/build (already in solution); keep package checks and publication unchanged; no full release qualification for this milestone. Historical M0012 evidence remains. Update active docs and public examples to new routes/commands; historical milestones unmodified.
