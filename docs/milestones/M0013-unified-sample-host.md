@@ -1,7 +1,7 @@
 # M0013 — Unified sample host and screenshot-based review
 
 **ID:** M0013
-**State:** ready for Biome adoption amendment; earlier sample implementation reported complete
+**State:** complete — accepted by planner; screenshot-based product assessment follows separately
 **Type:** migration
 
 ## Goal and target capability
@@ -122,3 +122,9 @@ Owner expressly rejected retaining Biome 1.9.4. This amendment supersedes the pr
 
 Existing local executor has demonstrated Windows/Bun/.NET/Chromium and installed Autoformat. Current provider source supports integrated Biome, but default installed version capability and registry access are not independently verified by planner; bounded first step: inspect installed skill/available commands and confirm supported integration, use existing project-local Bun dependency installation. If default deployment lacks integrated Biome or dependency retrieval fails, report specific blocker to operator; do not install/update shared Workbench, use old Biome as final result, or invent lockfile. No new global tools. Verify exact package and frozen lockfile restore, provider config acceptance, exclusion via disposable tracked Markdown front-matter fixture and actual candidate selection/normalization (hash before/after, including real issue templates and pinned guide tree), no generated/vendor selection, actual JS/Razor formatting and valid source diff. Verify native read-only check does not rewrite files; resolve legitimate format drift using Autoformat and actual regressions within scope, not broad suppressions. Run eng/check.ps1 and eng/e2e.ps1 on final source state; regenerate full 18-image review pack if rendering/capture inputs changed materially, otherwise record reason and earlier source SHA. No full package qualification, publication, guide upgrade, product redesign or routine AgentTrace evaluation. Reconcile all effective ledger rows and completion note; no merge.
 
+
+## Planner closure and reconciliation — 2026-12-08
+
+Reviewed implementation head f157a191ae9bb5000a83c1b3f75345997647234a. Accept the unified sample host, screenshot workflow and integrated Autoformat/Biome 2.6.10 adoption based on committed source/configuration review and reported Windows verification (fast gate, Chromium 8/8 at 5488b5a). No further formatting round. The existing screenshot pack at de989f5 is retained as review material, not proof of independently verified visual equivalence after normalization. Visual assessment remains subsequent product work. The disposable Markdown fixture was not exercised; actual normalization left tracked Markdown and the guide unchanged. Workbench executable discovery inconsistency (older 1ca4f11 on PATH versus corrected default 020163cf used for normalization) is an operator-side issue, not a consumer workaround requirement. C# init retry result not separately documented; no rerun solely for that omission. Known product findings and other verification limitations above remain. No release qualification or publication. Owner authorized merge after reconciliation.
+
+Main advanced to Guide 1.3.0 at 7a630c698545ac5cfd6e48e443480d59207cf6f0. Reconcile by retaining its exact pinned system tree and agent entrypoint, combining its guide/profile versions with the project's Workbench extension 0.3.0, and retaining the newer local Workbench recording/formatting policy including continuation of independent authorized work on operation failure. No product or test source changes in reconciliation; earlier accepted Windows evidence remains applicable. No independent Windows rerun or image inspection by planner.

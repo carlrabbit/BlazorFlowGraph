@@ -2,7 +2,7 @@
 
 ## Ordinary execution
 
-Use the operator-installed default .NET AI Workbench and existing embedded skills (skill show if needed). Ordinary product work requires no deployment pinning, build-info comparisons, skill synchronization, tool installation/update or environment changes. Operator owns installation and hooks. No mandatory Hygiene pass.
+Use the operator-installed default .NET AI Workbench and existing embedded skills (skill show if needed). Ordinary product work requires no deployment pinning, build-info comparisons, skill synchronization, tool installation/update or environment changes. Operator owns installation and hooks. Investigate actual failures of required operations, report specific unresolved prerequisites, and continue independent authorized work where possible. Do not waive required formatting or declare completion with unmet acceptance obligations. AgentTrace failures follow the nonblocking policy below. No mandatory Hygiene pass.
 
 ## AgentTrace — recording, not routine evaluation
 
