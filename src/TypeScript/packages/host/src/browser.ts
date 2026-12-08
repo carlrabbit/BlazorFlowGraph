@@ -6,4 +6,5 @@
 export { registerGlobals } from "./index";
 
 import { registerGlobals } from "./index";
+
 registerGlobals();

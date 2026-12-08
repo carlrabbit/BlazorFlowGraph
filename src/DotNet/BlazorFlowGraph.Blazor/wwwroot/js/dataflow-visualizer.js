@@ -46,7 +46,9 @@
   // ../protocol/dist/index.js
   function validateGraphSnapshot(snapshot, options) {
     const errors = [];
-    const supportedProtocolVersions = options?.supportedProtocolVersions ?? [1];
+    const supportedProtocolVersions = options?.supportedProtocolVersions ?? [
+      1
+    ];
     const protocolVersion = snapshot.protocolVersion ?? 1;
     if (!Number.isInteger(snapshot.version) || snapshot.version < 0) {
       errors.push("snapshot.version must be an integer greater than or equal to zero");
@@ -104,9 +106,18 @@
   function applySnapshot(snapshot) {
     return {
       version: snapshot.version,
-      nodes: new Map(snapshot.nodes.map((n) => [n.id, n])),
-      edges: new Map(snapshot.edges.map((e) => [e.id, e])),
-      groups: new Map((snapshot.groups ?? []).map((g) => [g.id, g]))
+      nodes: new Map(snapshot.nodes.map((n) => [
+        n.id,
+        n
+      ])),
+      edges: new Map(snapshot.edges.map((e) => [
+        e.id,
+        e
+      ])),
+      groups: new Map((snapshot.groups ?? []).map((g) => [
+        g.id,
+        g
+      ]))
     };
   }
   function applyDiff(state, diff) {
@@ -137,7 +148,12 @@
         groups.set(op.group.id, op.group);
       }
     }
-    return { version: diff.toVersion, nodes, edges, groups };
+    return {
+      version: diff.toVersion,
+      nodes,
+      edges,
+      groups
+    };
   }
 
   class GraphRuntimeEventBus {
@@ -155,8 +171,9 @@
     }
     emit(event, payload) {
       const bucket = this.handlers.get(event);
-      if (bucket == null)
+      if (bucket == null) {
         return;
+      }
       for (const handler of bucket) {
         handler(payload);
       }
@@ -202,12 +219,20 @@
       this.notify();
     }
     setSelection(selectedNodeIds) {
-      this.interaction = { ...this.interaction, selectedNodeIds };
-      this.eventBus.emit("SelectionChanged", { selectedNodeIds });
+      this.interaction = {
+        ...this.interaction,
+        selectedNodeIds
+      };
+      this.eventBus.emit("SelectionChanged", {
+        selectedNodeIds
+      });
       this.notify();
     }
     setHover(hoveredNodeId) {
-      this.interaction = { ...this.interaction, hoveredNodeId };
+      this.interaction = {
+        ...this.interaction,
+        hoveredNodeId
+      };
       this.notify();
     }
     setFocus(update, options) {
@@ -228,8 +253,16 @@
           navigationIndex = existingIndex;
         }
       }
-      this.focus = { focusedNodeId, focusedGroupId, navigationHistory, navigationIndex };
-      this.eventBus.emit("FocusChanged", { focusedNodeId, focusedGroupId });
+      this.focus = {
+        focusedNodeId,
+        focusedGroupId,
+        navigationHistory,
+        navigationIndex
+      };
+      this.eventBus.emit("FocusChanged", {
+        focusedNodeId,
+        focusedGroupId
+      });
       this.notify();
     }
     setSearch(query, matchedNodeIds, options) {
@@ -240,7 +273,10 @@
         activeResultIndex: options?.activeResultIndex ?? -1,
         visibilityBehavior: options?.visibilityBehavior ?? "filter"
       };
-      this.eventBus.emit("SearchApplied", { query, matchedNodeIds });
+      this.eventBus.emit("SearchApplied", {
+        query,
+        matchedNodeIds
+      });
       this.notify();
     }
     setOverlays(overlays) {
@@ -248,19 +284,32 @@
       this.notify();
     }
     setLayout(update) {
-      this.layout = { ...this.layout, ...update };
+      this.layout = {
+        ...this.layout,
+        ...update
+      };
       this.notify();
     }
     toggleGroup(groupId) {
       const expanded = new Set(this.layout.expandedGroupIds);
       if (expanded.has(groupId)) {
         expanded.delete(groupId);
-        this.layout = { ...this.layout, expandedGroupIds: expanded };
-        this.eventBus.emit("GroupCollapsed", { groupId });
+        this.layout = {
+          ...this.layout,
+          expandedGroupIds: expanded
+        };
+        this.eventBus.emit("GroupCollapsed", {
+          groupId
+        });
       } else {
         expanded.add(groupId);
-        this.layout = { ...this.layout, expandedGroupIds: expanded };
-        this.eventBus.emit("GroupExpanded", { groupId });
+        this.layout = {
+          ...this.layout,
+          expandedGroupIds: expanded
+        };
+        this.eventBus.emit("GroupExpanded", {
+          groupId
+        });
       }
       this.notify();
     }
@@ -92123,13 +92172,20 @@ Consider installing the package or pass your own 'workerFactory' to ELK's constr
       previousNodePositions,
       preserveExistingPositions = false
     } = options;
-    const sortedNodes = [...snapshot.nodes].sort((a, b) => a.id.localeCompare(b.id));
+    const sortedNodes = [
+      ...snapshot.nodes
+    ].sort((a, b) => a.id.localeCompare(b.id));
     const nodes = strategy === "Layered" ? computeLayeredNodePositions(sortedNodes, snapshot.edges, {
       nodeWidth,
       nodeHeight,
       spacing,
       direction
-    }) : computeGridNodePositions(sortedNodes, { nodeWidth, nodeHeight, spacing, direction });
+    }) : computeGridNodePositions(sortedNodes, {
+      nodeWidth,
+      nodeHeight,
+      spacing,
+      direction
+    });
     if (strategy === "ManualHints") {
       for (const node of sortedNodes) {
         const hint = hints?.[node.id];
@@ -92188,31 +92244,45 @@ Consider installing the package or pass your own 'workerFactory' to ELK's constr
   }
   function computeLayeredNodePositions(nodes, edges, options) {
     const { nodeWidth, nodeHeight, spacing, direction } = options;
-    const inDegree = new Map(nodes.map((n) => [n.id, 0]));
+    const inDegree = new Map(nodes.map((n) => [
+      n.id,
+      0
+    ]));
     const outgoing = new Map;
     for (const edge of edges) {
-      if (!inDegree.has(edge.sourceId) || !inDegree.has(edge.targetId))
+      if (!inDegree.has(edge.sourceId) || !inDegree.has(edge.targetId)) {
         continue;
+      }
       inDegree.set(edge.targetId, (inDegree.get(edge.targetId) ?? 0) + 1);
       const bucket = outgoing.get(edge.sourceId);
       if (bucket == null) {
-        outgoing.set(edge.sourceId, [edge.targetId]);
+        outgoing.set(edge.sourceId, [
+          edge.targetId
+        ]);
       } else {
         bucket.push(edge.targetId);
       }
     }
-    const queue = [...nodes.map((n) => n.id).filter((id) => (inDegree.get(id) ?? 0) === 0)].sort();
+    const queue = [
+      ...nodes.map((n) => n.id).filter((id) => (inDegree.get(id) ?? 0) === 0)
+    ].sort();
     let queueIndex = 0;
-    const layerById = new Map(nodes.map((n) => [n.id, 0]));
+    const layerById = new Map(nodes.map((n) => [
+      n.id,
+      0
+    ]));
     const processed = new Set;
     while (queueIndex < queue.length) {
       const current = queue[queueIndex];
       queueIndex += 1;
-      if (current == null)
+      if (current == null) {
         break;
+      }
       processed.add(current);
       const currentLayer = layerById.get(current) ?? 0;
-      const targets = [...outgoing.get(current) ?? []].sort();
+      const targets = [
+        ...outgoing.get(current) ?? []
+      ].sort();
       for (const target of targets) {
         layerById.set(target, Math.max(layerById.get(target) ?? 0, currentLayer + 1));
         inDegree.set(target, (inDegree.get(target) ?? 1) - 1);
@@ -92232,7 +92302,9 @@ Consider installing the package or pass your own 'workerFactory' to ELK's constr
       const layer = layerById.get(node.id) ?? 0;
       const bucket = layers.get(layer);
       if (bucket == null) {
-        layers.set(layer, [node.id]);
+        layers.set(layer, [
+          node.id
+        ]);
       } else {
         bucket.push(node.id);
       }
@@ -92240,7 +92312,9 @@ Consider installing the package or pass your own 'workerFactory' to ELK's constr
     for (const bucket of layers.values()) {
       bucket.sort();
     }
-    const sortedLayers = [...layers.keys()].sort((a, b) => a - b);
+    const sortedLayers = [
+      ...layers.keys()
+    ].sort((a, b) => a - b);
     const positions = new Map;
     for (const layer of sortedLayers) {
       const bucket = layers.get(layer) ?? [];
@@ -92302,7 +92376,9 @@ Consider installing the package or pass your own 'workerFactory' to ELK's constr
       inc.push(edge);
     }
     for (const group of data.groups.values()) {
-      groupChildren.set(group.id, [...group.childNodeIds]);
+      groupChildren.set(group.id, [
+        ...group.childNodeIds
+      ]);
       for (const nodeId of group.childNodeIds) {
         nodeGroupMembership.set(nodeId, group.id);
       }
@@ -92322,22 +92398,32 @@ Consider installing the package or pass your own 'workerFactory' to ELK's constr
   }
   function findPathBetween(sourceNodeId, targetNodeId, index) {
     if (sourceNodeId === targetNodeId) {
-      return [sourceNodeId];
+      return [
+        sourceNodeId
+      ];
     }
-    const visited = new Set([sourceNodeId]);
-    const queue = [sourceNodeId];
+    const visited = new Set([
+      sourceNodeId
+    ]);
+    const queue = [
+      sourceNodeId
+    ];
     let cursor = 0;
     const previous = new Map;
     while (cursor < queue.length) {
       const current = queue[cursor];
       cursor += 1;
-      if (current == null)
+      if (current == null) {
         break;
-      const outgoing = [...index.outgoingEdgesByNodeId.get(current) ?? []].sort((a, b) => a.id.localeCompare(b.id));
+      }
+      const outgoing = [
+        ...index.outgoingEdgesByNodeId.get(current) ?? []
+      ].sort((a, b) => a.id.localeCompare(b.id));
       for (const edge of outgoing) {
         const next = edge.targetId;
-        if (visited.has(next))
+        if (visited.has(next)) {
           continue;
+        }
         visited.add(next);
         previous.set(next, current);
         if (next === targetNodeId) {
@@ -92392,9 +92478,12 @@ Consider installing the package or pass your own 'workerFactory' to ELK's constr
       for (let i = 0;i < path.length - 1; i += 1) {
         const source = path[i];
         const target = path[i + 1];
-        if (source == null || target == null)
+        if (source == null || target == null) {
           continue;
-        const edge = [...index.outgoingEdgesByNodeId.get(source) ?? []].sort((a, b) => a.id.localeCompare(b.id)).find((candidate) => candidate.targetId === target);
+        }
+        const edge = [
+          ...index.outgoingEdgesByNodeId.get(source) ?? []
+        ].sort((a, b) => a.id.localeCompare(b.id)).find((candidate) => candidate.targetId === target);
         if (edge != null) {
           highlightedEdgeIds.add(edge.id);
         }
@@ -92422,14 +92511,21 @@ Consider installing the package or pass your own 'workerFactory' to ELK's constr
     const nodeFilter = options?.nodeFilter;
     const edgeFilter = options?.edgeFilter;
     const visited = new Set;
-    const queue = [{ id: startId, depth: 0 }];
+    const queue = [
+      {
+        id: startId,
+        depth: 0
+      }
+    ];
     while (queue.length > 0) {
       const item = queue.shift();
-      if (item == null)
+      if (item == null) {
         break;
+      }
       const { id, depth } = item;
-      if (depth >= maxDepth)
+      if (depth >= maxDepth) {
         continue;
+      }
       const nextEdges = [];
       if (direction === "downstream" || direction === "both") {
         nextEdges.push(...index.outgoingEdgesByNodeId.get(id) ?? []);
@@ -92438,8 +92534,9 @@ Consider installing the package or pass your own 'workerFactory' to ELK's constr
         nextEdges.push(...index.incomingEdgesByNodeId.get(id) ?? []);
       }
       for (const edge of nextEdges) {
-        if (edgeFilter != null && !edgeFilter(edge))
+        if (edgeFilter != null && !edgeFilter(edge)) {
           continue;
+        }
         let neighborId;
         if (direction === "upstream") {
           neighborId = edge.sourceId;
@@ -92448,18 +92545,25 @@ Consider installing the package or pass your own 'workerFactory' to ELK's constr
         } else {
           neighborId = edge.sourceId === id ? edge.targetId : edge.sourceId;
         }
-        if (neighborId === startId || visited.has(neighborId))
+        if (neighborId === startId || visited.has(neighborId)) {
           continue;
-        if (nodeFilter != null && !nodeFilter(neighborId))
+        }
+        if (nodeFilter != null && !nodeFilter(neighborId)) {
           continue;
+        }
         visited.add(neighborId);
-        queue.push({ id: neighborId, depth: depth + 1 });
+        queue.push({
+          id: neighborId,
+          depth: depth + 1
+        });
       }
     }
     return visited;
   }
   function reconstructPath(sourceNodeId, targetNodeId, previous) {
-    const path = [targetNodeId];
+    const path = [
+      targetNodeId
+    ];
     let cursor = targetNodeId;
     while (cursor !== sourceNodeId) {
       const prior = previous.get(cursor);
@@ -92670,7 +92774,9 @@ Consider installing the package or pass your own 'workerFactory' to ELK's constr
       const value = JSON.parse(json);
       const errors = validateFlowGraphThemeDraft(value);
       if (errors.length > 0) {
-        return { errors };
+        return {
+          errors
+        };
       }
       return {
         theme: value,
@@ -92678,14 +92784,18 @@ Consider installing the package or pass your own 'workerFactory' to ELK's constr
       };
     } catch (error) {
       return {
-        errors: [error instanceof Error ? error.message : "Theme JSON could not be parsed."]
+        errors: [
+          error instanceof Error ? error.message : "Theme JSON could not be parsed."
+        ]
       };
     }
   }
   function validateFlowGraphThemeDraft(value) {
     const errors = [];
     if (!isRecord(value)) {
-      return ["Theme draft must be a JSON object."];
+      return [
+        "Theme draft must be a JSON object."
+      ];
     }
     const metadata = getRecord(value, "metadata", errors);
     const color = getRecord(value, "color", errors);
@@ -92853,15 +92963,18 @@ Consider installing the package or pass your own 'workerFactory' to ELK's constr
     const cullBounds = viewport?.visibleBounds;
     const candidateNodes = [];
     for (const node of state.nodes.values()) {
-      if (visible != null && !visible.visibleNodeIds.has(node.id))
+      if (visible != null && !visible.visibleNodeIds.has(node.id)) {
         continue;
+      }
       const pos = layout.nodes.get(node.id);
-      if (pos == null)
+      if (pos == null) {
         continue;
+      }
       const w = pos.width ?? nodeWidth;
       const h = pos.height ?? nodeHeight;
-      if (cullBounds != null && !boundsIntersect(pos.x, pos.y, w, h, cullBounds))
+      if (cullBounds != null && !boundsIntersect(pos.x, pos.y, w, h, cullBounds)) {
         continue;
+      }
       candidateNodes.push({
         id: node.id,
         label: node.label,
@@ -92879,13 +92992,16 @@ Consider installing the package or pass your own 'workerFactory' to ELK's constr
     const culledNodeCount = candidateNodes.length - nodes.length;
     const candidateEdges = [];
     for (const edge of state.edges.values()) {
-      if (visible != null && !visible.visibleEdgeIds.has(edge.id))
+      if (visible != null && !visible.visibleEdgeIds.has(edge.id)) {
         continue;
-      if (!renderedNodeIds.has(edge.sourceId) || !renderedNodeIds.has(edge.targetId))
+      }
+      if (!renderedNodeIds.has(edge.sourceId) || !renderedNodeIds.has(edge.targetId)) {
         continue;
+      }
       const layoutEdge = layout.edges.get(edge.id);
-      if (layoutEdge == null)
+      if (layoutEdge == null) {
         continue;
+      }
       candidateEdges.push({
         id: edge.id,
         label: edge.label,
@@ -92897,13 +93013,16 @@ Consider installing the package or pass your own 'workerFactory' to ELK's constr
     const culledEdgeCount = candidateEdges.length - edges.length;
     const groups = [];
     for (const group of state.groups.values()) {
-      if (visible != null && !visible.visibleGroupIds.has(group.id))
+      if (visible != null && !visible.visibleGroupIds.has(group.id)) {
         continue;
+      }
       const hull = computeGroupHull(group, layout, nodeWidth, nodeHeight);
-      if (hull == null)
+      if (hull == null) {
         continue;
-      if (cullBounds != null && !boundsIntersect(hull.x, hull.y, hull.width, hull.height, cullBounds))
+      }
+      if (cullBounds != null && !boundsIntersect(hull.x, hull.y, hull.width, hull.height, cullBounds)) {
         continue;
+      }
       groups.push({
         id: group.id,
         label: group.label,
@@ -92914,8 +93033,9 @@ Consider installing the package or pass your own 'workerFactory' to ELK's constr
     const overlays = [];
     if (options?.nodeOverlays != null) {
       for (const [nodeId, overlay] of options.nodeOverlays) {
-        if (visible != null && !visible.visibleNodeIds.has(nodeId))
+        if (visible != null && !visible.visibleNodeIds.has(nodeId)) {
           continue;
+        }
         const badge = typeof overlay.data?.badge === "string" ? overlay.data.badge : undefined;
         const shapeValue = typeof overlay.data?.shape === "string" ? overlay.data.shape : undefined;
         const shape = isRenderOverlayShape(shapeValue) ? shapeValue : "badge";
@@ -92925,9 +93045,15 @@ Consider installing the package or pass your own 'workerFactory' to ELK's constr
           nodeId,
           kind: overlay.kind,
           shape,
-          ...severity !== undefined ? { severity } : {},
-          ...priority !== undefined ? { priority } : {},
-          ...badge !== undefined ? { badge } : {}
+          ...severity !== undefined ? {
+            severity
+          } : {},
+          ...priority !== undefined ? {
+            priority
+          } : {},
+          ...badge !== undefined ? {
+            badge
+          } : {}
         });
       }
     }
@@ -92945,8 +93071,9 @@ Consider installing the package or pass your own 'workerFactory' to ELK's constr
     };
   }
   function applyNodeBudget(nodes, maxNodes, prioritizedNodeIds) {
-    if (maxNodes <= 0)
+    if (maxNodes <= 0) {
       return [];
+    }
     const prioritized = [];
     const remaining = [];
     for (const node of nodes) {
@@ -92958,13 +93085,15 @@ Consider installing the package or pass your own 'workerFactory' to ELK's constr
     }
     const selected = [];
     for (const node of prioritized) {
-      if (selected.length >= maxNodes)
+      if (selected.length >= maxNodes) {
         break;
+      }
       selected.push(node);
     }
     for (const node of remaining) {
-      if (selected.length >= maxNodes)
+      if (selected.length >= maxNodes) {
         break;
+      }
       selected.push(node);
     }
     return selected;
@@ -92977,8 +93106,9 @@ Consider installing the package or pass your own 'workerFactory' to ELK's constr
     let found = false;
     for (const childId of group.childNodeIds) {
       const pos = layout.nodes.get(childId);
-      if (pos == null)
+      if (pos == null) {
         continue;
+      }
       found = true;
       const x = Math.floor(pos.x);
       const y = Math.floor(pos.y);
@@ -92989,8 +93119,9 @@ Consider installing the package or pass your own 'workerFactory' to ELK's constr
       maxX = Math.max(maxX, x + w);
       maxY = Math.max(maxY, y + h);
     }
-    if (!found)
+    if (!found) {
       return null;
+    }
     return {
       x: minX - GROUP_PADDING,
       y: minY - GROUP_PADDING,
@@ -93064,8 +93195,9 @@ Consider installing the package or pass your own 'workerFactory' to ELK's constr
     const nodeHeight = toSafeInt(options.nodeHeight ?? 40);
     const edgeElements = Array.from(state.edges.values()).map((edge) => {
       const section = layout.edges.get(edge.id)?.sections[0];
-      if (section == null)
+      if (section == null) {
         return "";
+      }
       const x1 = toSafeInt(section.startPoint.x);
       const y1 = toSafeInt(section.startPoint.y);
       const x2 = toSafeInt(section.endPoint.x);
@@ -93085,8 +93217,9 @@ Consider installing the package or pass your own 'workerFactory' to ELK's constr
     });
     const nodeElements = Array.from(state.nodes.values()).map((node) => {
       const pos = layout.nodes.get(node.id);
-      if (pos == null)
+      if (pos == null) {
         return "";
+      }
       const x = toSafeInt(pos.x);
       const y = toSafeInt(pos.y);
       const w = toSafeInt(pos.width);
@@ -93106,7 +93239,10 @@ Consider installing the package or pass your own 'workerFactory' to ELK's constr
       ].join(`
 `);
     });
-    return [...edgeElements, ...nodeElements].filter(Boolean).join(`
+    return [
+      ...edgeElements,
+      ...nodeElements
+    ].filter(Boolean).join(`
 `);
   }
   function toSafeInt(value) {
@@ -93146,10 +93282,18 @@ Consider installing the package or pass your own 'workerFactory' to ELK's constr
     };
     return {
       default: nodeToken,
-      service: { ...nodeToken },
-      datastore: { ...nodeToken },
-      gateway: { ...nodeToken },
-      queue: { ...nodeToken },
+      service: {
+        ...nodeToken
+      },
+      datastore: {
+        ...nodeToken
+      },
+      gateway: {
+        ...nodeToken
+      },
+      queue: {
+        ...nodeToken
+      },
       group: {
         fill: theme.color.groupBackground,
         stroke: theme.color.groupBorder,
@@ -93239,13 +93383,18 @@ Consider installing the package or pass your own 'workerFactory' to ELK's constr
       ].filter(Boolean).join(`
 `);
     });
-    return [...groupElements, ...edgeElements, ...nodeElements].filter(Boolean).join(`
+    return [
+      ...groupElements,
+      ...edgeElements,
+      ...nodeElements
+    ].filter(Boolean).join(`
 `);
   }
   function buildThemedEdgeMarkup(edge, theme, visualState) {
     const section = edge.sections[0];
-    if (section == null)
+    if (section == null) {
       return "";
+    }
     const changeState = visualState.edgeChangeStates.get(edge.id);
     const color = changeState != null ? resolveChangeColor(changeState, theme) : visualState.highlightedEdgeIds.has(edge.id) ? theme.color.edgeHighlighted : visualState.mutedEdgeIds.has(edge.id) ? theme.color.edgeMuted : theme.color.edgeDefault;
     const markerId = resolveEdgeMarkerId(changeState, visualState.highlightedEdgeIds.has(edge.id), visualState.mutedEdgeIds.has(edge.id));
@@ -93353,16 +93502,21 @@ Consider installing the package or pass your own 'workerFactory' to ELK's constr
 `);
   }
   function resolveEdgeMarkerId(changeState, highlighted, muted) {
-    if (changeState === "changed")
+    if (changeState === "changed") {
       return "dfv-arrow-changed";
-    if (changeState === "removed")
+    }
+    if (changeState === "removed") {
       return "dfv-arrow-removed";
-    if (changeState === "stale")
+    }
+    if (changeState === "stale") {
       return "dfv-arrow-stale";
-    if (highlighted)
+    }
+    if (highlighted) {
       return "dfv-arrow-highlight";
-    if (muted)
+    }
+    if (muted) {
       return "dfv-arrow-muted";
+    }
     return "dfv-arrow-default";
   }
   function resolveChangeColor(changeState, theme) {
@@ -93396,9 +93550,15 @@ Consider installing the package or pass your own 'workerFactory' to ELK's constr
     }
   }
   function extractNodeMetadataText(metadata) {
-    if (metadata == null)
+    if (metadata == null) {
       return;
-    const candidateKeys = ["subtitle", "summary", "role", "status"];
+    }
+    const candidateKeys = [
+      "subtitle",
+      "summary",
+      "role",
+      "status"
+    ];
     for (const key of candidateKeys) {
       const value = metadata[key];
       if (typeof value === "string" && value.length > 0) {
@@ -93408,15 +93568,18 @@ Consider installing the package or pass your own 'workerFactory' to ELK's constr
     return;
   }
   function toStringSet(value) {
-    if (value == null)
+    if (value == null) {
       return new Set;
+    }
     return value instanceof Set ? value : new Set(value);
   }
   function toStringMap(value) {
-    if (value == null)
+    if (value == null) {
       return new Map;
-    if (value instanceof Map)
+    }
+    if (value instanceof Map) {
       return value;
+    }
     return new Map(Object.entries(value));
   }
 
@@ -93532,7 +93695,11 @@ Consider installing the package or pass your own 'workerFactory' to ELK's constr
     svg.appendChild(viewportGroup);
     el.innerHTML = "";
     el.appendChild(svg);
-    let viewport = { x: 0, y: 0, scale: 1 };
+    let viewport = {
+      x: 0,
+      y: 0,
+      scale: 1
+    };
     let layoutWidth = 0;
     let layoutHeight = 0;
     function applyViewport() {
@@ -93564,17 +93731,25 @@ Consider installing the package or pass your own 'workerFactory' to ELK's constr
       inspectionTarget?.invokeMethodAsync(inspectionMethodName, payload).catch(() => {});
     }
     let isPanning = false;
-    let panStart = { x: 0, y: 0 };
+    let panStart = {
+      x: 0,
+      y: 0
+    };
     function onPointerDown(e) {
-      if (e.button !== 0)
+      if (e.button !== 0) {
         return;
+      }
       isPanning = true;
-      panStart = { x: e.clientX - viewport.x, y: e.clientY - viewport.y };
+      panStart = {
+        x: e.clientX - viewport.x,
+        y: e.clientY - viewport.y
+      };
       svg.setPointerCapture(e.pointerId);
     }
     function onPointerMove(e) {
-      if (!isPanning)
+      if (!isPanning) {
         return;
+      }
       viewport = {
         ...viewport,
         x: e.clientX - panStart.x,
@@ -93601,17 +93776,24 @@ Consider installing the package or pass your own 'workerFactory' to ELK's constr
     }
     function onClick(e) {
       const target = e.target;
-      if (target == null)
+      if (target == null) {
         return;
+      }
       const nodeEl = target.closest("[data-node-id]");
       if (nodeEl != null) {
         const nodeId = nodeEl.getAttribute("data-node-id");
         if (nodeId != null) {
           emitInspection({
             targetType: "node",
-            targetIds: [nodeId],
-            ...nodeEl.getAttribute("aria-label") != null ? { label: nodeEl.getAttribute("aria-label") ?? "" } : {},
-            ...nodeEl.getAttribute("data-kind") != null ? { kind: nodeEl.getAttribute("data-kind") ?? "" } : {},
+            targetIds: [
+              nodeId
+            ],
+            ...nodeEl.getAttribute("aria-label") != null ? {
+              label: nodeEl.getAttribute("aria-label") ?? ""
+            } : {},
+            ...nodeEl.getAttribute("data-kind") != null ? {
+              kind: nodeEl.getAttribute("data-kind") ?? ""
+            } : {},
             topologyScope: "node"
           });
         }
@@ -93623,8 +93805,12 @@ Consider installing the package or pass your own 'workerFactory' to ELK's constr
         if (edgeId != null) {
           emitInspection({
             targetType: "edge",
-            targetIds: [edgeId],
-            ...edgeEl.getAttribute("aria-label") != null ? { label: edgeEl.getAttribute("aria-label") ?? "" } : {},
+            targetIds: [
+              edgeId
+            ],
+            ...edgeEl.getAttribute("aria-label") != null ? {
+              label: edgeEl.getAttribute("aria-label") ?? ""
+            } : {},
             topologyScope: "edge"
           });
         }
@@ -93636,8 +93822,12 @@ Consider installing the package or pass your own 'workerFactory' to ELK's constr
         if (groupId != null) {
           emitInspection({
             targetType: "group",
-            targetIds: [groupId],
-            ...groupEl.getAttribute("aria-label") != null ? { label: groupEl.getAttribute("aria-label") ?? "" } : {},
+            targetIds: [
+              groupId
+            ],
+            ...groupEl.getAttribute("aria-label") != null ? {
+              label: groupEl.getAttribute("aria-label") ?? ""
+            } : {},
             topologyScope: "group"
           });
         }
@@ -93647,22 +93837,33 @@ Consider installing the package or pass your own 'workerFactory' to ELK's constr
     svg.addEventListener("pointermove", onPointerMove);
     svg.addEventListener("pointerup", onPointerUp);
     svg.addEventListener("pointercancel", onPointerUp);
-    svg.addEventListener("wheel", onWheel, { passive: false });
+    svg.addEventListener("wheel", onWheel, {
+      passive: false
+    });
     svg.addEventListener("click", onClick);
     function fitToScreen() {
-      if (layoutWidth <= 0 || layoutHeight <= 0)
+      if (layoutWidth <= 0 || layoutHeight <= 0) {
         return;
+      }
       const padding = 20;
       const scaleX = (width - padding * 2) / layoutWidth;
       const scaleY = (height - padding * 2) / layoutHeight;
       const scale = clampScale(Math.min(scaleX, scaleY));
       const x = (width - layoutWidth * scale) / 2;
       const y = (height - layoutHeight * scale) / 2;
-      viewport = { x, y, scale };
+      viewport = {
+        x,
+        y,
+        scale
+      };
       applyViewport();
     }
     function resetViewport() {
-      viewport = { x: 0, y: 0, scale: 1 };
+      viewport = {
+        x: 0,
+        y: 0,
+        scale: 1
+      };
       applyViewport();
     }
     function unmount() {
@@ -93715,4 +93916,4 @@ Consider installing the package or pass your own 'workerFactory' to ELK's constr
   registerGlobals();
 })();
 
-//# debugId=27D0C33463DDD0F964756E2164756E21
+//# debugId=AD96DB4E10EB6FE164756E2164756E21

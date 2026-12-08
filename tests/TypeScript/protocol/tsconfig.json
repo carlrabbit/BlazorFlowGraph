@@ -1,9 +1,15 @@
 {
-  "extends": "../../../tsconfig.base.json",
-  "compilerOptions": {
-    "rootDir": "./src",
-    "outDir": "./dist"
-  },
-  "include": ["src"],
-  "references": [{ "path": "../../../src/TypeScript/packages/protocol" }]
+    "extends": "../../../tsconfig.base.json",
+    "compilerOptions": {
+        "rootDir": "./src",
+        "outDir": "./dist"
+    },
+    "include": [
+        "src"
+    ],
+    "references": [
+        {
+            "path": "../../../src/TypeScript/packages/protocol"
+        }
+    ]
 }
